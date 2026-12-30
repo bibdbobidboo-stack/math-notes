@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 유리수와 소수 - 칼수학학원 지수T</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --surface-red: #FEF2F2;
+      --text: #111827;
+      --muted: #4B5563;
+      --subtle: #6B7280;
+      --border: #E5E7EB;
+      --red: #DC2626;
+      --red-dark: #B91C1C;
+      --red-border: #FCA5A5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding: 28px 20px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .breadcrumb {
+      font-size: 13.5px;
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--red);
+      background: var(--surface-red);
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .chapter-num {
+      color: var(--red);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: normal;
+      font-feature-settings: "zero" 0;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .header-divider {
+      height: 1.5px;
+      background: var(--red);
+      margin-bottom: 28px;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--red);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card-red {
+      background: var(--surface-red);
+      border: 1px solid var(--red-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    /* Stacked flush-left glossary & concept items */
+    .stacked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stacked-item {
+      padding-left: 0;
+      margin-left: 0;
+    }
+
+    .term-head {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+      padding-left: 0;
+      margin-left: 0;
+    }
+
+    .term-meta {
+      font-weight: 500;
+      color: var(--subtle);
+      font-size: 14px;
+      margin-left: 4px;
+    }
+
+    .term-body {
+      font-size: 15px;
+      color: var(--text);
+      padding-left: 0;
+      margin-left: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Fraction bar */
+    .frac-wide {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.25;
+      margin: 0 4px;
+    }
+
+    .frac-wide .num {
+      padding: 0 14px 3px;
+      border-bottom: 1.5px solid var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .frac-wide .den {
+      padding: 3px 14px 0;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* Interactive long division */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sim-controls label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sim-controls input {
+      width: 68px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+
+    .btn-red:hover {
+      background: var(--red-dark);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--surface-red);
+      font-weight: 700;
+    }
+
+    .division-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      overflow-x: auto;
+    }
+
+    .step-caption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .remainder-trail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12.5px;
+    }
+
+    .rem-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--red-border);
+      background: var(--surface-red);
+      color: var(--red-dark);
+      font-weight: 600;
+    }
+
+    /* Lists */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15px;
+    }
+
+    .bullet-list li::before {
+      content: "• ";
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .steps-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 15px;
+    }
+
+    .quiz-options {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quiz-result {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--red-dark);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="topbar">
+        <div class="breadcrumb">칼수학학원 지수T &gt; 중2-1</div>
+        <span class="badge">중2-1</span>
+      </div>
+      <div class="title-row">
+        <span class="chapter-num">01</span>
+        <h1>유리수와 소수</h1>
+      </div>
+      <p class="subtitle">분수를 소수로 바꾸면 언제 끝날까?</p>
+      <div class="header-divider"></div>
+    </header>
+
+    <section>
+      <h2 class="section-title">용어 뜻</h2>
+      <div class="card">
+        <div class="stacked-list">
+          <div class="stacked-item">
+            <div class="term-head">유리수 <span class="term-meta">(有理數 · rational number)</span></div>
+            <div class="term-body">
+              <span>분수</span>
+              <span class="frac-wide"><span class="num">정수</span><span class="den">0이 아닌 정수</span></span>
+              <span class="nowrap">꼴로 나타낼 수 있는 수</span>
+            </div>
+          </div>
+          <div class="stacked-item">
+            <div class="term-head">소수 <span class="term-meta">(小數 · decimal)</span></div>
+            <div class="term-body">소수점을 찍어 자릿값으로 나타낸 수</div>
+          </div>
+          <div class="stacked-item">
+            <div class="term-head">유한소수 <span class="term-meta">(有限小數 · finite decimal)</span></div>
+            <div class="term-body">있을 유(有), 한계 한(限) — 소수점 아래 0이 아닌 숫자가 유한개로 끝나는 소수 (예: 0.5, 0.125)</div>
+          </div>
+          <div class="stacked-item">
+            <div class="term-head">무한소수 <span class="term-meta">(無限小數 · infinite decimal)</span></div>
+            <div class="term-body">없을 무(無), 한계 한(限) — 소수점 아래 0이 아닌 숫자가 끝없이 이어지는 소수 (예: 0.333…, 0.142857…)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">핵심 개념</h2>
+      <div class="card">
+        <div class="stacked-list">
+          <div class="stacked-item">
+            <div class="term-head">유리수</div>
+            <div class="term-body">
+              <span>분수</span>
+              <span class="frac-wide"><span class="num">정수</span><span class="den">0이 아닌 정수</span></span>
+              <span class="nowrap">꼴로 나타낼 수 있는 수</span>
+            </div>
+          </div>
+          <div class="stacked-item">
+            <div class="term-head">유한소수</div>
+            <div class="term-body">소수점 아래가 끝나는 소수 (예: 0.125)</div>
+          </div>
+          <div class="stacked-item">
+            <div class="term-head">무한소수</div>
+            <div class="term-body">소수점 아래가 끝없이 이어지는 소수 (예: 0.333…)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">직접 나눠 보기 (세로셈)</h2>
+      <div class="card">
+        <div class="presets" id="presets"></div>
+        <div class="sim-controls">
+          <label for="numInput">분자</label>
+          <input id="numInput" type="number" min="1" max="99" value="1" />
+          <label for="denInput">분모</label>
+          <input id="denInput" type="number" min="2" max="99" value="8" />
+          <button class="btn btn-red" id="runBtn">계산</button>
+          <button class="btn" id="stepBtn">다음 단계</button>
+          <button class="btn" id="autoBtn">자동 재생</button>
+          <button class="btn" id="resetBtn">초기화</button>
+        </div>
+        <div class="division-box" id="divisionView"></div>
+        <div class="step-caption" id="stepCaption"></div>
+        <div class="remainder-trail" id="remainderTrail"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">핵심 원리</h2>
+      <div class="card">
+        <ul class="bullet-list">
+          <li>십진법에서 분모를 10, 100, 1000, … (10의 거듭제곱)으로 고칠 수 있으면 유한소수가 된다.</li>
+          <li>10 = 2 × 5이므로, 기약분수의 분모를 소인수분해했을 때 2나 5만 있으면 적당한 수를 곱해 10의 거듭제곱으로 만들 수 있다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">공식·규칙</h2>
+      <div class="card">
+        <ul class="bullet-list">
+          <li>기약분수의 분모의 소인수가 2 또는 5뿐이면 <strong>유한소수</strong></li>
+          <li>기약분수의 분모에 2, 5 이외의 소인수가 있으면 <strong>무한소수</strong></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">푸는 순서</h2>
+      <div class="card">
+        <ol class="steps-list">
+          <li>주어진 분수를 기약분수로 약분한다.</li>
+          <li>분모를 소인수분해한다.</li>
+          <li>소인수가 2나 5뿐인지 확인해 유한소수·무한소수를 판별한다.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">예제와 실수 주의</h2>
+      <div class="card-red">
+        <div class="term-head">Q. 9/60은 유한소수일까?</div>
+        <div class="term-body" style="margin-top: 6px;">
+          먼저 약분하면 3/20 = 3 / (2² × 5)이므로 분모의 소인수가 2, 5뿐이어서 유한소수다.
+        </div>
+        <div class="term-body" style="margin-top: 10px;">
+          <strong>실수 주의:</strong> 약분하지 않고 60 = 2² × 3 × 5만 보고 무한소수라고 판별하지 않도록 주의한다.
+        </div>
+        <div class="quiz-options">
+          <button class="btn btn-red" onclick="checkQuiz('finite')">유한소수</button>
+          <button class="btn" onclick="checkQuiz('infinite')">무한소수</button>
+        </div>
+        <div class="quiz-result" id="quizResult"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">시험 포인트</h2>
+      <div class="card">
+        <ul class="bullet-list">
+          <li><strong>약분 선행:</strong> 분모에 3이나 7이 보여도 약분 후 사라지면 유한소수가 된다.</li>
+          <li><strong>미지수 x 구하기:</strong> 분수가 유한소수가 되도록 하는 가장 작은 자연수 x 문제는 반드시 기약분수 형태로 정리한 뒤 비교한다.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PRESETS = [
+      [1, 8], [1, 7], [3, 20], [1, 6], [7, 25], [5, 12]
+    ];
+    let steps = [];
+    let stepIndex = 0;
+    let timer = null;
+
+    function buildSteps(num, den) {
+      const list = [];
+      let rem = num % den;
+      let quotDigits = [];
+      const seen = new Map();
+      let type = "유한소수";
+
+      list.push({
+        text: `${num} ÷ ${den} 시작 (초기 나머지 ${rem})`,
+        rem,
+        quot: "0."
+      });
+
+      for (let i = 0; i < 12; i++) {
+        if (rem === 0) {
+          type = "유한소수 (나머지 0으로 종료)";
+          break;
+        }
+        if (seen.has(rem)) {
+          type = "무한소수 (나머지 반복)";
+          break;
+        }
+        seen.set(rem, i);
+        const cur = rem * 10;
+        const digit = Math.floor(cur / den);
+        rem = cur % den;
+        quotDigits.push(digit);
+        list.push({
+          text: `${cur} ÷ ${den} = ${digit}, 나머지 ${rem}`,
+          rem,
+          quot: "0." + quotDigits.join("")
+        });
+      }
+      return { list, type };
+    }
+
+    function renderSim() {
+      const cur = steps[stepIndex] || { text: "", rem: 0, quot: "0." };
+      const num = document.getElementById("numInput").value;
+      const den = document.getElementById("denInput").value;
+      document.getElementById("divisionView").innerHTML =
+        `<div>몫: <strong>${cur.quot}</strong></div>` +
+        `<div style="margin-top:6px;">${den} ) ${num}.000… &nbsp;→&nbsp; 현재 나머지: <strong>${cur.rem}</strong></div>`;
+      document.getElementById("stepCaption").textContent = cur.text;
+
+      const trail = document.getElementById("remainderTrail");
+      trail.innerHTML = "";
+      steps.slice(0, stepIndex + 1).forEach((s, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "rem-pill";
+        pill.textContent = `#${idx + 1} 나머지 ${s.rem}`;
+        trail.appendChild(pill);
+      });
+    }
+
+    function runSim() {
+      stopAuto();
+      const num = Math.max(1, parseInt(document.getElementById("numInput").value, 10) || 1);
+      const den = Math.max(2, parseInt(document.getElementById("denInput").value, 10) || 8);
+      const built = buildSteps(num, den);
+      steps = built.list;
+      stepIndex = steps.length - 1;
+      renderSim();
+      document.getElementById("stepCaption").textContent += ` — 판별: ${built.type}`;
+    }
+
+    function stepOnce() {
+      stopAuto();
+      if (steps.length === 0) {
+        const num = Math.max(1, parseInt(document.getElementById("numInput").value, 10) || 1);
+        const den = Math.max(2, parseInt(document.getElementById("denInput").value, 10) || 8);
+        steps = buildSteps(num, den).list;
+        stepIndex = 0;
+      } else if (stepIndex < steps.length - 1) {
+        stepIndex += 1;
+      }
+      renderSim();
+    }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        document.getElementById("autoBtn").textContent = "자동 재생";
+      }
+    }
+
+    function toggleAuto() {
+      if (timer) {
+        stopAuto();
+        return;
+      }
+      const num = Math.max(1, parseInt(document.getElementById("numInput").value, 10) || 1);
+      const den = Math.max(2, parseInt(document.getElementById("denInput").value, 10) || 8);
+      steps = buildSteps(num, den).list;
+      stepIndex = 0;
+      renderSim();
+      document.getElementById("autoBtn").textContent = "정지";
+      timer = setInterval(() => {
+        if (stepIndex < steps.length - 1) {
+          stepIndex += 1;
+          renderSim();
+        } else {
+          stopAuto();
+        }
+      }, 750);
+    }
+
+    function checkQuiz(choice) {
+      const el = document.getElementById("quizResult");
+      if (choice === "finite") {
+        el.textContent = "정답! 9/60 = 3/20 = 3/(2²×5)이므로 유한소수입니다.";
+      } else {
+        el.textContent = "다시 확인해 보세요. 먼저 3으로 약분하면 분모에서 3이 사라집니다.";
+      }
+    }
+
+    const presetsEl = document.getElementById("presets");
+    PRESETS.forEach(([n, d], i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (i === 0 ? " active" : "");
+      btn.textContent = `${n} ÷ ${d}`;
+      btn.onclick = () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("numInput").value = n;
+        document.getElementById("denInput").value = d;
+        runSim();
+      };
+      presetsEl.appendChild(btn);
+    });
+
+    document.getElementById("runBtn").onclick = runSim;
+    document.getElementById("stepBtn").onclick = stepOnce;
+    document.getElementById("autoBtn").onclick = toggleAuto;
+    document.getElementById("resetBtn").onclick = () => {
+      stopAuto();
+      steps = buildSteps(
+        parseInt(document.getElementById("numInput").value, 10) || 1,
+        parseInt(document.getElementById("denInput").value, 10) || 8
+      ).list;
+      stepIndex = 0;
+      renderSim();
+    };
+
+    steps = buildSteps(1, 8).list;
+    renderSim();
+  </script>
+</body>
+</html>
