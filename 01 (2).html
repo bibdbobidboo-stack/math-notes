@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 유리수와 소수 | 칼수학학원 지수T</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #DC2626;
+      --accent-hover: #B91C1C;
+      --accent-soft: #FEF2F2;
+      --border: #E5E7EB;
+      --surface: #F8F9FA;
+      --text-main: #111827;
+      --text-sub: #4B5563;
+      --text-muted: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-num {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      font-variant-numeric: normal;
+      font-feature-settings: 'zero' 0, 'tnum' 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      font-size: 1.075rem;
+      font-weight: 700;
+      color: var(--text-main);
+      border-left: 4px solid var(--accent);
+      padding-left: 11px;
+      line-height: 1.3;
+      margin: 0 0 12px 0;
+      letter-spacing: -0.015em;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.92em;
+      line-height: 1.08;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+
+    .frac-wide {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 5px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+    .frac-wide > span:first-child {
+      width: 100%;
+      min-width: 118px;
+      text-align: center;
+      border-bottom: 1.5px solid #111827;
+      padding: 0 14px 2px;
+    }
+    .frac-wide > span:last-child {
+      width: 100%;
+      min-width: 118px;
+      text-align: center;
+      padding: 2px 14px 0;
+    }
+
+    /* Flat editorial card */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      padding: 16px 20px;
+    }
+
+    .card-soft {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface);
+      padding: 16px 20px;
+    }
+
+    /* Stacked vertical items for 용어 뜻: term on top, explanation underneath */
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .glossary-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      line-height: 1.65;
+    }
+    .glossary-label {
+      display: block;
+    }
+    .glossary-desc {
+      display: block;
+      padding-left: 0;
+      margin-left: 0;
+      word-break: keep-all;
+      color: #374151;
+    }
+
+    /* Vertical Long Division Grid */
+    .long-div-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 6px 4px;
+    }
+
+    .ld-wrapper {
+      display: inline-flex;
+      flex-direction: column;
+      min-width: 220px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.2rem;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .ld-row {
+      display: flex;
+      align-items: center;
+      height: 34px;
+    }
+
+    .ld-divisor-col {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-right: 10px;
+      min-width: 50px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .ld-top-bar {
+      border-bottom: 2px solid #1F2937;
+    }
+
+    .ld-left-curve {
+      border-left: 2px solid #1F2937;
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 12px;
+      padding-left: 6px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .ld-cell {
+      width: 21px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-weight: 600;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ld-dot {
+      width: 10px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #1F2937;
+    }
+
+    .ld-zero-brought {
+      color: #DC2626;
+      background-color: #FEF2F2;
+      font-weight: 700;
+    }
+
+    .ld-quotient-active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    .ld-quotient-cycle {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+
+    .ld-minus-mark {
+      position: absolute;
+      left: -16px;
+      color: #9CA3AF;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .ld-rem-box {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      padding: 0 2px;
+    }
+
+    .ld-rem-zero {
+      background-color: #F3F4F6;
+      color: #111827;
+      box-shadow: inset 0 0 0 1.5px #111827;
+    }
+
+    .ld-rem-cycle {
+      background-color: #FEF2F2;
+      color: #B91C1C;
+      box-shadow: inset 0 0 0 1.5px #DC2626;
+    }
+
+    .cycle-dot::before {
+      content: '·';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--accent);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .rem-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: #374151;
+      transition: all 0.2s ease;
+    }
+
+    .rem-chip.is-zero {
+      background-color: #F3F4F6;
+      border-color: #111827;
+      color: #111827;
+    }
+
+    .rem-chip.is-cycle {
+      background-color: #FEF2F2;
+      border-color: #DC2626;
+      color: #B91C1C;
+    }
+
+    .rem-chip.is-latest {
+      transform: scale(1.06);
+      border-color: #9CA3AF;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-enter {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+    input[type='number']::-webkit-outer-spin-button,
+    input[type='number']::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900">
+  <!-- Top Red Accent Line -->
+  <div class="w-full h-[4px] bg-[#DC2626]"></div>
+
+  <main class="max-w-3xl mx-auto px-5 py-7 sm:py-10 space-y-8">
+    <!-- Header -->
+    <header class="pb-5 border-b-[1.5px] border-[#DC2626]">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <nav class="text-xs sm:text-[13px] text-gray-500 font-medium tracking-tight truncate">
+          칼수학학원 지수T &gt; 중2-1
+        </nav>
+        <span class="shrink-0 px-3 py-0.5 rounded-full bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-bold leading-5">
+          중2-1
+        </span>
+      </div>
+
+      <div class="flex items-start gap-2.5">
+        <span class="chapter-num text-2xl sm:text-3xl font-extrabold tracking-tight text-[#DC2626] leading-tight">01</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 leading-tight m-0">
+            유리수와 소수
+          </h1>
+          <p class="mt-1 text-sm sm:text-[15px] text-gray-600 m-0">
+            분수를 소수로 바꾸면 언제 끝날까?
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. 용어 뜻 -->
+    <section>
+      <h2 class="section-title">용어 뜻</h2>
+      <div class="card text-sm sm:text-[15px] text-gray-800 glossary-list">
+        <div class="glossary-row">
+          <div class="glossary-label">
+            <strong class="font-bold text-gray-900">유리수</strong>
+            <span class="text-gray-500 text-xs sm:text-[13px] ml-1">(有理數 · rational number)</span>
+          </div>
+          <div class="glossary-desc flex flex-wrap items-center gap-x-1 gap-y-1">
+            <span>분수</span>
+            <span class="frac-wide"><span>정수</span><span>0이 아닌 정수</span></span>
+            <span class="whitespace-nowrap">꼴로 나타낼 수 있는 수</span>
+          </div>
+        </div>
+
+        <div class="glossary-row">
+          <div class="glossary-label">
+            <strong class="font-bold text-gray-900">소수</strong>
+            <span class="text-gray-500 text-xs sm:text-[13px] ml-1">(小數 · decimal)</span>
+          </div>
+          <div class="glossary-desc">
+            소수점을 찍어 자릿값으로 나타낸 수
+          </div>
+        </div>
+
+        <div class="glossary-row">
+          <div class="glossary-label">
+            <strong class="font-bold text-gray-900">유한소수</strong>
+            <span class="text-gray-500 text-xs sm:text-[13px] ml-1">(有限小數 · finite decimal)</span>
+          </div>
+          <div class="glossary-desc">
+            있을 유(有), 한계 한(限) — 소수점 아래 0이 아닌 숫자가 유한개로 끝나는 소수
+            <span class="text-gray-500">(예: 0.5, 0.125)</span>
+          </div>
+        </div>
+
+        <div class="glossary-row">
+          <div class="glossary-label">
+            <strong class="font-bold text-gray-900">무한소수</strong>
+            <span class="text-gray-500 text-xs sm:text-[13px] ml-1">(無限小數 · infinite decimal)</span>
+          </div>
+          <div class="glossary-desc">
+            없을 무(無), 한계 한(限) — 소수점 아래 0이 아닌 숫자가 끝없이 이어지는 소수
+            <span class="text-gray-500">(예: 0.333…, 0.142857…)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 핵심 개념 -->
+    <section>
+      <h2 class="section-title">핵심 개념</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="card text-sm sm:text-[15px] leading-relaxed">
+          <div class="text-xs font-bold text-[#DC2626] mb-1.5">개념 1</div>
+          <div class="glossary-row">
+            <div class="glossary-label">
+              <strong class="font-bold text-gray-900">유리수</strong>
+            </div>
+            <div class="glossary-desc flex flex-wrap items-center gap-x-1 gap-y-1">
+              <span>분수</span>
+              <span class="frac-wide"><span>정수</span><span>0이 아닌 정수</span></span>
+              <span class="whitespace-nowrap">꼴로 나타낼 수 있는 수</span>
+            </div>
+          </div>
+        </div>
+        <div class="card text-sm sm:text-[15px] leading-relaxed">
+          <div class="text-xs font-bold text-[#DC2626] mb-1.5">개념 2</div>
+          <div class="glossary-list" style="gap: 12px;">
+            <div class="glossary-row">
+              <div class="glossary-label">
+                <strong class="font-bold text-gray-900">유한소수</strong>
+              </div>
+              <div class="glossary-desc">
+                소수점 아래가 끝나는 소수 <span class="text-gray-500">(예: 0.125)</span>
+              </div>
+            </div>
+            <div class="glossary-row">
+              <div class="glossary-label">
+                <strong class="font-bold text-gray-900">무한소수</strong>
+              </div>
+              <div class="glossary-desc">
+                소수점 아래가 끝없이 이어지는 소수 <span class="text-gray-500">(예: 0.333…)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 직접 나눠 보기 (세로셈 시뮬레이터) -->
+    <section>
+      <h2 class="section-title">직접 나눠 보기 <span class="text-sm font-normal text-gray-500 ml-1.5">(세로셈 시뮬레이터)</span></h2>
+      <p class="text-sm text-gray-600 mb-3">
+        직접 나눠 보자. <span class="mono font-semibold text-gray-800">1 ÷ 8</span>과 <span class="mono font-semibold text-gray-800">1 ÷ 7</span>은 어떻게 다를까?
+      </p>
+
+      <div class="card-soft mb-3.5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2">
+            <label for="numInput" class="sr-only">분자</label>
+            <input
+              id="numInput"
+              type="number"
+              min="1"
+              max="99"
+              value="1"
+              class="w-16 h-10 text-center mono text-base font-semibold bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#DC2626]"
+            />
+            <span class="text-lg font-semibold text-gray-500">÷</span>
+            <label for="denInput" class="sr-only">분모</label>
+            <input
+              id="denInput"
+              type="number"
+              min="1"
+              max="99"
+              value="7"
+              class="w-16 h-10 text-center mono text-base font-semibold bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#DC2626]"
+            />
+          </div>
+
+          <button
+            id="startBtn"
+            type="button"
+            class="h-10 px-4 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.99] text-white text-sm font-semibold transition"
+          >
+            나눠 보기
+          </button>
+
+          <span id="inputError" class="text-xs text-[#DC2626] font-medium hidden"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-gray-200/80">
+          <span class="text-xs text-gray-500 mr-1">빠른 예시:</span>
+          <button type="button" data-num="1" data-den="8" class="preset-btn px-2.5 py-1 rounded-md border border-gray-200 bg-white text-xs mono font-medium text-gray-700 hover:border-[#DC2626] hover:text-[#DC2626] transition">1 ÷ 8</button>
+          <button type="button" data-num="1" data-den="7" class="preset-btn px-2.5 py-1 rounded-md border border-[#DC2626] bg-[#FEF2F2] text-xs mono font-medium text-[#DC2626] transition">1 ÷ 7</button>
+          <button type="button" data-num="3" data-den="20" class="preset-btn px-2.5 py-1 rounded-md border border-gray-200 bg-white text-xs mono font-medium text-gray-700 hover:border-[#DC2626] hover:text-[#DC2626] transition">3 ÷ 20</button>
+          <button type="button" data-num="9" data-den="60" class="preset-btn px-2.5 py-1 rounded-md border border-gray-200 bg-white text-xs mono font-medium text-gray-700 hover:border-[#DC2626] hover:text-[#DC2626] transition">9 ÷ 60</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            id="nextStepBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-sm font-medium text-gray-800 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            다음 단계
+          </button>
+          <button
+            id="autoPlayBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-sm font-medium text-gray-800 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            자동 재생
+          </button>
+          <button
+            id="resetBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-sm font-medium text-gray-600 transition"
+          >
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <div class="card mb-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2.5 border-b border-gray-100">
+          <div class="text-sm font-medium text-gray-700">
+            계산식: <span id="fractionLabel" class="mono font-bold text-gray-900">1 ÷ 7</span>
+          </div>
+          <div id="stepStatusBadge" class="text-xs font-medium text-gray-500">
+            준비 완료 · '다음 단계' 또는 '자동 재생'을 눌러 보세요
+          </div>
+        </div>
+
+        <div class="long-div-scroll flex justify-center sm:justify-start min-h-[155px] items-start">
+          <div id="divisionBoard" class="ld-wrapper"></div>
+        </div>
+
+        <div id="resultBanner" class="hidden mt-4 px-3.5 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <div class="card">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+          <h3 class="text-sm font-bold text-gray-800 m-0">나머지가 생긴 순서</h3>
+          <span class="text-xs text-gray-500">0이 나오면 유한소수, 같은 나머지가 나오면 순환소수!</span>
+        </div>
+        <div id="remainderTrack" class="flex flex-wrap items-center gap-1.5 min-h-[30px]"></div>
+      </div>
+    </section>
+
+    <!-- 4. 핵심 원리 -->
+    <section>
+      <h2 class="section-title">핵심 원리: 왜 분모에 '2'나 '5'뿐이어야 할까?</h2>
+      <div class="card space-y-4 text-sm sm:text-[15px] leading-relaxed text-gray-800">
+        <p class="m-0">
+          우리가 쓰는 수는 <strong class="font-bold text-gray-900">10진법</strong>이에요.
+          분수를 소수로 끝내려면 분모를 <strong class="font-bold text-gray-900">10, 100, 1000…</strong>처럼 10의 거듭제곱으로 바꿀 수 있어야 합니다.
+        </p>
+
+        <div class="bg-[#F8F9FA] border border-gray-200 rounded-lg px-4 py-3 mono text-sm text-gray-900 flex flex-wrap gap-x-5 gap-y-1.5 justify-center sm:justify-start">
+          <span>10 = 2 × 5</span>
+          <span>100 = 2<sup>2</sup> × 5<sup>2</sup></span>
+          <span>1000 = 2<sup>3</sup> × 5<sup>3</sup></span>
+        </div>
+
+        <p class="m-0">
+          그래서 분모의 소인수가 <strong class="text-[#DC2626] font-bold">2와 5뿐</strong>이어야 분자·분모에 적당한 수를 곱해 10의 거듭제곱을 만들 수 있어요.
+        </p>
+
+        <div class="bg-white border border-gray-200 rounded-lg px-4 py-3.5 text-center sm:text-left overflow-x-auto">
+          <div class="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-gray-900 whitespace-nowrap">
+            <span class="frac"><span>3</span><span>20</span></span>
+            <span>=</span>
+            <span class="frac"><span>3</span><span>2<sup>2</sup> × 5</span></span>
+            <span>=</span>
+            <span class="frac"><span>3 × 5</span><span>2<sup>2</sup> × 5<sup>2</sup></span></span>
+            <span>=</span>
+            <span class="frac"><span>15</span><span>100</span></span>
+            <span>=</span>
+            <strong class="text-[#DC2626] font-bold">0.15</strong>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] font-semibold">유한소수!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 공식·규칙 -->
+    <section>
+      <h2 class="section-title">공식·규칙</h2>
+      <div class="bg-[#FEF2F2] border border-[#DC2626] rounded-xl px-5 py-4 text-center sm:text-left text-[15px] sm:text-base font-semibold text-gray-900">
+        기약분수의 분모에 소인수가 <span class="text-[#DC2626] font-extrabold">2나 5뿐</span>이면 <span class="text-[#DC2626] font-extrabold">유한소수!</span>
+      </div>
+    </section>
+
+    <!-- 6. 푸는 순서 -->
+    <section>
+      <h2 class="section-title">푸는 순서</h2>
+      <div class="card text-[15px] text-gray-800">
+        <ol class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 list-none p-0 m-0">
+          <li class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-bold inline-flex items-center justify-center shrink-0">1</span>
+            <span class="font-medium">기약분수로 만들기</span>
+          </li>
+          <li class="hidden sm:inline text-gray-300">→</li>
+          <li class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-bold inline-flex items-center justify-center shrink-0">2</span>
+            <span class="font-medium">분모를 소인수분해하기</span>
+          </li>
+          <li class="hidden sm:inline text-gray-300">→</li>
+          <li class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] text-xs font-bold inline-flex items-center justify-center shrink-0">3</span>
+            <span class="font-medium">2, 5 외 소인수 확인하기</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 7. 예제 -->
+    <section>
+      <h2 class="section-title">예제</h2>
+      <div class="card space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="m-0 text-base font-bold text-gray-900">
+            <span class="frac"><span>9</span><span>60</span></span> 은 유한소수일까?
+          </p>
+          <button
+            id="exampleBtn"
+            type="button"
+            class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold transition"
+          >
+            첫 단계 보기
+          </button>
+        </div>
+
+        <div id="exampleSteps" class="space-y-2 hidden">
+          <div id="exStep1" class="hidden step-enter px-4 py-3 rounded-lg bg-[#F8F9FA] border border-gray-200 text-sm sm:text-[15px] text-gray-800">
+            <span class="font-bold text-[#DC2626] mr-1.5">1단계</span>
+            기약분수로 약분하기 →
+            <span class="frac"><span>9</span><span>60</span></span>
+            =
+            <span class="frac"><span>3</span><span>20</span></span>
+          </div>
+          <div id="exStep2" class="hidden step-enter px-4 py-3 rounded-lg bg-[#F8F9FA] border border-gray-200 text-sm sm:text-[15px] text-gray-800">
+            <span class="font-bold text-[#DC2626] mr-1.5">2단계</span>
+            분모 소인수분해 →
+            <span class="mono font-semibold">20 = 2<sup>2</sup> × 5</span>
+          </div>
+          <div id="exStep3" class="hidden step-enter px-4 py-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626] text-sm sm:text-[15px] text-[#991B1B] font-semibold">
+            <span class="font-bold mr-1.5 text-[#DC2626]">3단계 결론</span>
+            분모의 소인수가 2와 5뿐이므로 유한소수!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 실수 주의 -->
+    <section>
+      <h2 class="section-title">실수 주의</h2>
+      <div class="bg-[#FEF2F2] border border-[#DC2626] rounded-xl p-5 space-y-3.5">
+        <p class="m-0 text-[15px] sm:text-base font-bold text-gray-900">
+          <span class="frac"><span>3</span><span>12</span></span> 은 유한소수일까? 맞는 풀이를 골라 봐.
+        </p>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <button
+            id="choiceA"
+            type="button"
+            class="text-left px-4 py-3 rounded-lg border border-gray-300 bg-white hover:bg-[#FEF2F2] hover:border-[#DC2626] text-sm sm:text-[15px] text-gray-800 transition"
+          >
+            <strong class="font-bold text-gray-900 mr-1.5">A.</strong>
+            12 = 2<sup>2</sup> × 3 이니까 3이 있어서 무한소수
+          </button>
+          <button
+            id="choiceB"
+            type="button"
+            class="text-left px-4 py-3 rounded-lg border border-gray-300 bg-white hover:bg-[#FEF2F2] hover:border-[#DC2626] text-sm sm:text-[15px] text-gray-800 transition"
+          >
+            <strong class="font-bold text-gray-900 mr-1.5">B.</strong>
+            기약분수로 약분하면
+            <span class="frac"><span>1</span><span>4</span></span>
+            =
+            <span class="frac"><span>1</span><span>2<sup>2</sup></span></span>,
+            분모에 2뿐이므로 유한소수
+          </button>
+        </div>
+
+        <div id="quizFeedback" class="hidden step-enter px-4 py-3 rounded-lg border text-sm leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- 9. 시험 포인트 -->
+    <section>
+      <h2 class="section-title">시험 포인트</h2>
+      <div class="card text-sm sm:text-[15px] text-gray-800 space-y-2.5">
+        <p class="m-0 font-semibold text-gray-900">
+          석우중 등 내신 기출에서 자주 나오는 표현 체크리스트
+        </p>
+        <ul class="list-disc pl-5 m-0 space-y-1.5 text-gray-700">
+          <li><strong>"유한소수로 나타낼 수 있는 분수"</strong> → 반드시 기약분수로 먼저 고친 뒤 분모의 소인수가 2, 5뿐인지 확인</li>
+          <li><strong>"유한소수로 나타낼 수 없는 분수"</strong> → 기약분수 상태에서 2, 5 이외의 소인수(3, 7, 11 등)가 남아 있는지 확인</li>
+          <li><strong>"정수로 나타낼 수 있는가?"</strong> → 분자가 분모의 배수인지 별도로 체크</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="pt-4 border-t border-gray-100 text-center text-xs text-gray-400">
+      칼수학학원 지수T · 중2-1 개념서 (2-1-01)
+    </footer>
+  </main>
+
+  <script>
+    const MAX_DECIMAL_STEPS = 15;
+
+    const state = {
+      num: 1,
+      den: 7,
+      intPart: '0',
+      initialRem: 0,
+      steps: [],
+      cycleStartIdx: -1,
+      isTerminating: false,
+      isTruncated: false,
+      currentStep: 0,
+      autoTimer: null
+    };
+
+    const numInput = document.getElementById('numInput');
+    const denInput = document.getElementById('denInput');
+    const startBtn = document.getElementById('startBtn');
+    const inputError = document.getElementById('inputError');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const autoPlayBtn = document.getElementById('autoPlayBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const fractionLabel = document.getElementById('fractionLabel');
+    const stepStatusBadge = document.getElementById('stepStatusBadge');
+    const divisionBoard = document.getElementById('divisionBoard');
+    const resultBanner = document.getElementById('resultBanner');
+    const remainderTrack = document.getElementById('remainderTrack');
+
+    function computeDivision(num, den) {
+      const intQ = Math.floor(num / den);
+      const initialRem = num % den;
+      const steps = [];
+      const seen = new Map();
+
+      let rem = initialRem;
+      let cycleStartIdx = -1;
+      let isTerminating = false;
+      let isTruncated = false;
+
+      if (rem === 0) {
+        isTerminating = true;
+      } else {
+        seen.set(rem, 0);
+        for (let i = 1; i <= MAX_DECIMAL_STEPS; i++) {
+          const brought = rem * 10;
+          const qDigit = Math.floor(brought / den);
+          const product = qDigit * den;
+          const nextRem = brought - product;
+
+          steps.push({ stepNo: i, brought, qDigit, product, rem: nextRem });
+
+          if (nextRem === 0) {
+            isTerminating = true;
+            break;
+          }
+          if (seen.has(nextRem)) {
+            cycleStartIdx = seen.get(nextRem);
+            break;
+          }
+          seen.set(nextRem, i);
+          rem = nextRem;
+          if (i === MAX_DECIMAL_STEPS) isTruncated = true;
+        }
+      }
+
+      state.num = num;
+      state.den = den;
+      state.intPart = String(intQ);
+      state.initialRem = initialRem;
+      state.steps = steps;
+      state.cycleStartIdx = cycleStartIdx;
+      state.isTerminating = isTerminating;
+      state.isTruncated = isTruncated;
+      state.currentStep = 0;
+    }
+
+    function stopAutoPlay() {
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      autoPlayBtn.textContent = '자동 재생';
+    }
+
+    function render() {
+      const { num, den, intPart, initialRem, steps, currentStep, cycleStartIdx, isTerminating, isTruncated } = state;
+      const numStr = String(num);
+      const totalDecimalsToShow = currentStep;
+      const isFinished = currentStep === steps.length;
+
+      fractionLabel.textContent = `${num} ÷ ${den}`;
+      nextStepBtn.disabled = isFinished;
+      autoPlayBtn.disabled = isFinished;
+      if (isFinished) stopAutoPlay();
+
+      const intLen = numStr.length;
+      const maxCols = Math.max(intLen, intLen + totalDecimalsToShow);
+      const showDecimal = totalDecimalsToShow > 0 || initialRem > 0;
+
+      const qCells = [];
+      for (let c = 0; c < intLen; c++) {
+        const qIdx = intPart.length - (intLen - c);
+        qCells.push(`<span class="ld-cell">${qIdx >= 0 ? intPart[qIdx] : ''}</span>`);
+      }
+
+      const qDecCells = [];
+      for (let i = 0; i < totalDecimalsToShow; i++) {
+        const st = steps[i];
+        const isLatest = i === currentStep - 1 && !isFinished;
+        const isCycleDigit = isFinished && cycleStartIdx !== -1 && i >= cycleStartIdx;
+        const isDotMark = isFinished && cycleStartIdx !== -1 && (i === cycleStartIdx || i === steps.length - 1);
+
+        let cls = 'ld-cell';
+        if (isLatest) cls += ' ld-quotient-active';
+        if (isCycleDigit) cls += ' ld-quotient-cycle';
+        if (isDotMark) cls += ' cycle-dot';
+        qDecCells.push(`<span class="${cls}">${st.qDigit}</span>`);
+      }
+
+      const divCells = [];
+      for (let c = 0; c < intLen; c++) {
+        divCells.push(`<span class="ld-cell">${numStr[c]}</span>`);
+      }
+      const divDecCells = [];
+      for (let i = 0; i < totalDecimalsToShow; i++) {
+        divDecCells.push(`<span class="ld-cell ld-zero-brought">0</span>`);
+      }
+
+      let html = `
+        <div class="ld-row" style="margin-bottom: 2px;">
+          <div class="ld-divisor-col"></div>
+          <div class="ld-top-bar flex items-center" style="padding-left: 8px; padding-right: 6px; height: 32px;">
+            ${qCells.join('')}${showDecimal ? '<span class="ld-dot">.</span>' : ''}${qDecCells.join('')}
+          </div>
+        </div>
+        <div class="ld-row">
+          <div class="ld-divisor-col">${den}</div>
+          <div class="ld-left-curve" style="padding-right: 6px;">
+            ${divCells.join('')}${showDecimal ? '<span class="ld-dot" style="opacity:0.35;">.</span>' : ''}${divDecCells.join('')}
+          </div>
+        </div>
+      `;
+
+      const renderAlignedRow = (text, endColIdx, options = {}) => {
+        const { isRem = false, remClass = '', hasMinus = false, bringZero = false, isNew = false } = options;
+        const str = String(text);
+        const startCol = endColIdx - str.length + 1;
+
+        let inner = '';
+        for (let c = 0; c < maxCols; c++) {
+          if (showDecimal && c === intLen) inner += `<span class="ld-dot"></span>`;
+          const idx = c - startCol;
+          if (idx >= 0 && idx < str.length) {
+            const isBroughtZero = bringZero && idx === str.length - 1;
+            const cellCls = isBroughtZero ? 'ld-cell ld-zero-brought' : 'ld-cell';
+            const minusHtml = hasMinus && idx === 0 ? '<span class="ld-minus-mark">−</span>' : '';
+            inner += `<span class="${cellCls}">${minusHtml}${str[idx]}</span>`;
+          } else {
+            inner += `<span class="ld-cell"></span>`;
+          }
+        }
+
+        const animCls = isNew ? 'step-enter' : '';
+        return `
+          <div class="ld-row ${animCls}">
+            <div class="ld-divisor-col"></div>
+            <div class="flex items-center" style="padding-left: 8px; padding-right: 6px;">
+              ${isRem ? `<span class="ld-rem-box ${remClass}">${inner}</span>` : inner}
+            </div>
+          </div>
+        `;
+      };
+
+      const renderSubLine = (endColIdx, widthChars) => {
+        const startCol = endColIdx - widthChars + 1;
+        let inner = '';
+        for (let c = 0; c < maxCols; c++) {
+          if (showDecimal && c === intLen) inner += `<span class="ld-dot"></span>`;
+          if (c >= startCol && c <= endColIdx) {
+            inner += `<span class="ld-cell" style="height: 2px; background-color: #374151; border-radius: 0;"></span>`;
+          } else {
+            inner += `<span class="ld-cell" style="height: 2px;"></span>`;
+          }
+        }
+        return `
+          <div class="flex items-center" style="height: 6px;">
+            <div class="ld-divisor-col" style="height: 6px;"></div>
+            <div class="flex items-center" style="padding-left: 8px; padding-right: 6px; height: 6px;">
+              ${inner}
+            </div>
+          </div>
+        `;
+      };
+
+      const intQNum = Number(intPart);
+      if (intQNum > 0) {
+        const initProd = intQNum * den;
+        html += renderAlignedRow(initProd, intLen - 1, { hasMinus: true });
+        html += renderSubLine(intLen - 1, Math.max(String(initProd).length, numStr.length));
+        if (totalDecimalsToShow === 0) {
+          const initRemClass = initialRem === 0 ? 'ld-rem-zero' : '';
+          html += renderAlignedRow(initialRem, intLen - 1, { isRem: true, remClass: initRemClass });
+        }
+      }
+
+      for (let i = 0; i < totalDecimalsToShow; i++) {
+        const st = steps[i];
+        const endCol = intLen + i;
+        const isLastVisible = i === currentStep - 1;
+        const isCycleMatch = isFinished && cycleStartIdx !== -1 && i === steps.length - 1;
+
+        if (i === 0) {
+          html += renderAlignedRow(st.brought, endCol, { bringZero: true, isNew: isLastVisible && currentStep === 1 });
+        }
+
+        html += renderAlignedRow(st.product, endCol, { hasMinus: true, isNew: isLastVisible });
+        html += renderSubLine(endCol, Math.max(String(st.product).length, String(st.brought).length));
+
+        if (i + 1 < totalDecimalsToShow) {
+          html += renderAlignedRow(steps[i + 1].brought, endCol + 1, { bringZero: true });
+        } else {
+          const remClass = st.rem === 0 ? 'ld-rem-zero' : isCycleMatch ? 'ld-rem-cycle' : '';
+          html += renderAlignedRow(st.rem, endCol, { isRem: true, remClass, isNew: isLastVisible });
+        }
+      }
+
+      divisionBoard.innerHTML = html;
+
+      if (steps.length === 0) {
+        stepStatusBadge.textContent = '정수로 나누어 떨어짐';
+        resultBanner.className = 'mt-4 px-3.5 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center gap-2 bg-[#F8F9FA] border-gray-400 text-gray-900';
+        resultBanner.innerHTML = `<span>0 (끝!) · 유한소수</span><span class="mono font-bold ml-auto">${num} ÷ ${den} = ${intPart}</span>`;
+        resultBanner.classList.remove('hidden');
+      } else if (currentStep === 0) {
+        stepStatusBadge.textContent = `총 ${steps.length}단계 · '다음 단계'를 눌러 보세요`;
+        resultBanner.classList.add('hidden');
+      } else if (!isFinished) {
+        const latest = steps[currentStep - 1];
+        stepStatusBadge.textContent = `${currentStep}단계: ${latest.brought} ÷ ${den} = ${latest.qDigit} … 나머지 ${latest.rem}`;
+        resultBanner.classList.add('hidden');
+      } else {
+        const decStr = steps.map((s) => s.qDigit).join('');
+        if (isTerminating) {
+          stepStatusBadge.textContent = '계산 완료 (유한소수)';
+          resultBanner.className = 'mt-4 px-3.5 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center gap-2 bg-[#F8F9FA] border-gray-400 text-gray-900';
+          resultBanner.innerHTML = `<span>나머지 0 (끝!) · 유한소수</span><span class="mono font-bold ml-auto">${intPart}.${decStr}</span>`;
+        } else if (cycleStartIdx !== -1) {
+          const repeatedRem = steps[steps.length - 1].rem;
+          stepStatusBadge.textContent = '순환마디 발견 (무한소수/순환소수)';
+          resultBanner.className = 'mt-4 px-3.5 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center gap-2 bg-[#FEF2F2] border-[#DC2626] text-[#B91C1C]';
+          resultBanner.innerHTML = `<span>나머지 ${repeatedRem} 반복! · 무한소수 (순환소수)</span><span class="mono font-bold ml-auto">${intPart}.${decStr}…</span>`;
+        } else if (isTruncated) {
+          stepStatusBadge.textContent = `최대 ${MAX_DECIMAL_STEPS}단계까지 표시`;
+          resultBanner.className = 'mt-4 px-3.5 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center gap-2 bg-[#F8F9FA] border-gray-300 text-gray-800';
+          resultBanner.innerHTML = `<span>${MAX_DECIMAL_STEPS}단계까지 표시했습니다.</span><span class="mono font-bold ml-auto">${intPart}.${decStr}…</span>`;
+        }
+        resultBanner.classList.remove('hidden');
+      }
+
+      const remList = [initialRem];
+      for (let i = 0; i < currentStep; i++) remList.push(steps[i].rem);
+
+      remainderTrack.innerHTML = remList
+        .map((r, idx) => {
+          const isZero = r === 0;
+          const isCyclePair = isFinished && cycleStartIdx !== -1 && (idx === cycleStartIdx || idx === remList.length - 1);
+          const isLatest = idx === remList.length - 1 && currentStep > 0;
+
+          let cls = 'rem-chip mono';
+          if (isZero) cls += ' is-zero';
+          else if (isCyclePair) cls += ' is-cycle';
+          if (isLatest) cls += ' is-latest';
+
+          const label = isZero ? '0 (끝!)' : r;
+          const arrow = idx > 0 ? '<span class="text-gray-300 text-xs">→</span>' : '';
+          return `${arrow}<span class="${cls}">${label}</span>`;
+        })
+        .join('');
+    }
+
+    function handleStart(customNum, customDen) {
+      stopAutoPlay();
+      const rawN = customNum !== undefined ? customNum : Number(numInput.value);
+      const rawD = customDen !== undefined ? customDen : Number(denInput.value);
+
+      if (!Number.isInteger(rawN) || !Number.isInteger(rawD) || rawN < 1 || rawN > 99 || rawD < 1 || rawD > 99) {
+        inputError.textContent = '1~99 사이의 자연수를 입력해 주세요.';
+        inputError.classList.remove('hidden');
+        return;
+      }
+
+      inputError.classList.add('hidden');
+      numInput.value = rawN;
+      denInput.value = rawD;
+
+      presetBtns.forEach((btn) => {
+        const isMatch = Number(btn.dataset.num) === rawN && Number(btn.dataset.den) === rawD;
+        btn.classList.toggle('border-[#DC2626]', isMatch);
+        btn.classList.toggle('bg-[#FEF2F2]', isMatch);
+        btn.classList.toggle('text-[#DC2626]', isMatch);
+        btn.classList.toggle('border-gray-200', !isMatch);
+        btn.classList.toggle('bg-white', !isMatch);
+        btn.classList.toggle('text-gray-700', !isMatch);
+      });
+
+      computeDivision(rawN, rawD);
+      render();
+    }
+
+    startBtn.addEventListener('click', () => handleStart());
+    [numInput, denInput].forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleStart();
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => handleStart(Number(btn.dataset.num), Number(btn.dataset.den)));
+    });
+
+    nextStepBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      if (state.currentStep < state.steps.length) {
+        state.currentStep++;
+        render();
+      }
+    });
+
+    autoPlayBtn.addEventListener('click', () => {
+      if (state.autoTimer) {
+        stopAutoPlay();
+        return;
+      }
+      if (state.currentStep >= state.steps.length) return;
+      autoPlayBtn.textContent = '일시정지';
+      state.currentStep++;
+      render();
+      state.autoTimer = setInterval(() => {
+        if (state.currentStep < state.steps.length) {
+          state.currentStep++;
+          render();
+        } else {
+          stopAutoPlay();
+        }
+      }, 850);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      stopAutoPlay();
+      state.currentStep = 0;
+      render();
+    });
+
+    const exampleBtn = document.getElementById('exampleBtn');
+    const exampleSteps = document.getElementById('exampleSteps');
+    const exStep1 = document.getElementById('exStep1');
+    const exStep2 = document.getElementById('exStep2');
+    const exStep3 = document.getElementById('exStep3');
+    let exStage = 0;
+
+    exampleBtn.addEventListener('click', () => {
+      exStage++;
+      if (exStage === 1) {
+        exampleSteps.classList.remove('hidden');
+        exStep1.classList.remove('hidden');
+        exampleBtn.textContent = '다음 단계 보기';
+      } else if (exStage === 2) {
+        exStep2.classList.remove('hidden');
+        exampleBtn.textContent = '다음 단계 보기';
+      } else if (exStage === 3) {
+        exStep3.classList.remove('hidden');
+        exampleBtn.textContent = '다시 보기';
+      } else {
+        exStage = 0;
+        exampleSteps.classList.add('hidden');
+        exStep1.classList.add('hidden');
+        exStep2.classList.add('hidden');
+        exStep3.classList.add('hidden');
+        exampleBtn.textContent = '첫 단계 보기';
+      }
+    });
+
+    const choiceA = document.getElementById('choiceA');
+    const choiceB = document.getElementById('choiceB');
+    const quizFeedback = document.getElementById('quizFeedback');
+
+    function resetChoices() {
+      [choiceA, choiceB].forEach((btn) => {
+        btn.classList.remove('border-[#DC2626]', 'bg-[#FEF2F2]', 'border-gray-900', 'bg-[#F8F9FA]');
+        btn.classList.add('border-gray-300', 'bg-white');
+      });
+    }
+
+    choiceA.addEventListener('click', () => {
+      resetChoices();
+      choiceA.classList.remove('border-gray-300', 'bg-white');
+      choiceA.classList.add('border-[#DC2626]', 'bg-[#FEF2F2]');
+      quizFeedback.className = 'step-enter px-4 py-3 rounded-lg border border-[#DC2626] bg-white text-sm text-[#991B1B] leading-relaxed';
+      quizFeedback.innerHTML = '<strong>아쉬워요! 함정에 걸렸어요.</strong> 분모를 소인수분해하기 전에 반드시 <strong>기약분수로 먼저 약분</strong>해야 합니다. 3/12는 약분하면 1/4이 되어 3이 사라집니다!';
+      quizFeedback.classList.remove('hidden');
+    });
+
+    choiceB.addEventListener('click', () => {
+      resetChoices();
+      choiceB.classList.remove('border-gray-300', 'bg-white');
+      choiceB.classList.add('border-gray-900', 'bg-[#F8F9FA]');
+      quizFeedback.className = 'step-enter px-4 py-3 rounded-lg border border-gray-900 bg-white text-sm text-gray-900 leading-relaxed';
+      quizFeedback.innerHTML = '<strong>정답이에요!</strong> 항상 ① 기약분수로 약분 → ② 분모 소인수분해 → ③ 2, 5 외 소인수 확인 순서를 지켜 주세요.';
+      quizFeedback.classList.remove('hidden');
+    });
+
+    computeDivision(1, 7);
+    render();
+  </script>
+</body>
+</html>
