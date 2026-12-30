@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 유리수와 소수</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#fff;color:#1a1a1a;font:17px/1.7 sans-serif;word-break:keep-all}
+main{max-width:600px;margin:auto;padding:16px 18px 48px}
+header{display:flex;gap:12px;align-items:flex-start;border-top:4px solid #1a1a1a;border-bottom:1px solid #1a1a1a;padding:12px 0}
+header b{font-size:32px;line-height:1.3}h1{font-size:28px;margin:0;line-height:1.5}header p{margin:0;font-size:15px}
+.grade{margin-left:auto;border:1.5px solid #1a1a1a;border-radius:20px;padding:0 14px;white-space:nowrap;font-weight:bold}
+h2{font-size:20px;margin:40px 0 10px;border-left:6px solid #1a1a1a;padding-left:10px}
+.card{border:1px solid #bbb;border-radius:10px;padding:10px 16px;margin:8px 0}
+input{width:4em;font:inherit;padding:6px;border:1px solid #888;border-radius:8px}
+button{font:inherit;padding:7px 18px;border:1.5px solid #1a1a1a;border-radius:8px;background:#1a1a1a;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1a1a1a;text-align:left;display:block;width:100%;margin:8px 0}
+#q{font-size:26px;word-break:break-all;margin:10px 0}
+#chips{display:flex;flex-wrap:wrap;gap:6px}#chips span{border:1px solid #888;border-radius:6px;padding:0 10px}
+#chips .same{background:#1a1a1a;color:#fff}
+.step{display:none}.step.on{display:block}
+summary{cursor:pointer}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px;font-size:.9em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+</style>
+</head>
+<body>
+<main>
+<header><b>01</b><div><h1>유리수와 소수</h1><p>분수를 소수로 바꾸면 언제 끝날까?</p></div><span class="grade">중2-1</span></header>
+
+<h2>용어 뜻</h2>
+<div class="card"><b>유리수</b> 有理數 · rational number<br><b>소수</b> 小數 · decimal<br><b>유한</b> 有限 · finite (끝이 있다)<br><b>무한</b> 無限 · infinite (끝이 없다)</div>
+
+<h2>핵심 개념</h2>
+<div class="card"><b>유리수</b>: 분수 a/b (a, b는 정수, b ≠ 0) 꼴로 나타낼 수 있는 수</div>
+<div class="card"><b>유한소수</b>: 소수점 아래가 끝나는 소수 (0.125)<br><b>무한소수</b>: 끝없이 이어지는 소수 (0.333…)</div>
+<p>직접 나눠 보자. 1÷8과 1÷7은 어떻게 다를까?</p>
+<p><input id="n" type="number" min="1" max="99" value="1" aria-label="분자"> ÷ <input id="d" type="number" min="2" max="40" value="7" aria-label="분모"> <button id="go">나눠 보기</button></p>
+<p id="q" aria-live="polite"></p>
+<div style="overflow-x:auto"><svg id="long" width="0" height="0" font-size="20" fill="#1a1a1a" role="img" aria-label="세로셈"></svg></div>
+<p>나머지가 생긴 순서</p>
+<div id="chips" aria-label="나머지가 생긴 순서"></div>
+<p id="msg" aria-live="polite"></p>
+
+<h2>공식·규칙</h2>
+<div class="card">기약분수의 분모에 소인수가 <b>2나 5뿐</b>이면 유한소수!</div>
+
+<h2>푸는 순서</h2>
+<div class="card">① 기약분수로 만들기<br>② 분모를 소인수분해하기<br>③ 소인수가 2, 5뿐인지 확인하기</div>
+
+<h2>예제</h2>
+<p><b>9/60은 유한소수일까?</b></p>
+<div class="card step"><b>① 약분</b><br>9/60 = 3/20</div>
+<div class="card step"><b>② 분모 소인수분해</b><br>20 = 2² × 5</div>
+<div class="card step"><b>③ 판정</b><br>소인수가 2와 5뿐이니까 <b>유한소수</b> (0.15)</div>
+<button id="next">첫 단계 보기</button>
+
+<h2>실수 주의</h2>
+<p>3/12은 유한소수일까? 맞는 풀이를 골라 봐.</p>
+<button class="alt" data-r="앗! 약분을 먼저 해야 해. 분모만 보면 틀려.">A. 12 = 2² × 3이고 3이 있으니까 무한소수</button>
+<button class="alt" data-r="정답! 약분하면 1/4, 분모 소인수는 2뿐이야.">B. 3/12 = 1/4이고 4 = 2²이니까 유한소수</button>
+<p id="pick" aria-live="polite"></p>
+
+<h2>시험 포인트</h2>
+<details class="card"><summary>a/84가 유한소수가 되는 가장 작은 자연수 a는?</summary>84 = 2² × 3 × 7이야. 3과 7이 약분돼야 하니까 <b>a = 21</b></details>
+<details class="card"><summary>6/45는 유한소수일까?</summary>약분하면 2/15, 15 = 3 × 5야. 3이 있으니까 <b>무한소수</b></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let timer;
+const NS='http://www.w3.org/2000/svg',W=24,H=30;
+function el(tag,at,text){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(text!==undefined)e.textContent=text;$('long').append(e);return e}
+$('go').onclick=()=>{
+  clearInterval(timer);
+  const n=Math.floor(+$('n').value),d=Math.floor(+$('d').value);
+  $('chips').textContent='';$('q').textContent='';$('long').textContent='';$('long').setAttribute('height',0);$('long').setAttribute('width',0);
+  if(!(n>=1&&n<=99&&d>=2&&d<=40)){$('msg').textContent='분자는 1~99, 분모는 2~40의 자연수를 넣어 줘.';return}
+  const L=String(n).length,q0=Math.floor(n/d),left=70;
+  let r=n%d,y=2*H,cols=L,out=`${n} ÷ ${d} = ${q0}`;
+  const x=c=>left+c*W+W/2;
+  const num=(v,end,yy)=>[...String(v)].forEach((ch,i,a)=>el('text',{x:x(end-a.length+1+i),y:yy,'text-anchor':'middle'},ch));
+  const rule=(from,to,yy)=>el('line',{x1:left+from*W,x2:left+(to+1)*W,y1:yy,y2:yy,stroke:'#1a1a1a','stroke-width':1.5});
+  const size=()=>{$('long').setAttribute('width',left+cols*W+10);$('long').setAttribute('height',y+12)};
+  num(q0,L-1,H-6);num(n,L-1,y-4);
+  el('text',{x:left-18,y:y-4,'text-anchor':'end'},d);
+  el('path',{d:`M${left-12} ${H+4} q10 ${H/2} 0 ${H-2}`,fill:'none',stroke:'#1a1a1a','stroke-width':1.5});
+  const bar=el('line',{x1:left-12,x2:left+L*W,y1:H+4,y2:H+4,stroke:'#1a1a1a','stroke-width':1.5});
+  if(q0){y+=H;num(q0*d,L-1,y-6);rule(0,L-1,y)}
+  $('q').textContent=out;size();
+  if(!r){y+=H;num(0,L-1,y-4);size();$('msg').textContent='나누어떨어져서 몫이 정수야.';return}
+  out+='.';$('msg').textContent='나머지를 잘 봐!';
+  el('circle',{cx:left+L*W,cy:H-8,r:2.5});el('circle',{cx:left+L*W,cy:2*H-6,r:2.5});
+  const seen=[],marks=[];
+  timer=setInterval(()=>{
+    const c=document.createElement('span');c.textContent=r;$('chips').append(c);
+    const at=seen.indexOf(r),col=cols;
+    y+=H;
+    const box=el('rect',{x:left+(col-String(r*10).length)*W,y:y-H+5,width:String(r*10).length*W,height:H-6,rx:5,fill:'none'});
+    num(at>=0?r:r*10,at>=0?col-1:col,y-4);
+    if(at>=0){
+      clearInterval(timer);c.className=$('chips').children[at].className='same';
+      box.setAttribute('x',left+(col-String(r).length)*W);box.setAttribute('width',String(r).length*W);
+      [box,marks[at]].forEach(m=>{m.setAttribute('fill','#ffe58a')});
+      size();$('q').textContent=out+'…';
+      $('msg').textContent=`나머지 ${r}이(가) 또 나왔어. 계산이 반복되니까 무한소수야!`;return;
+    }
+    seen.push(r);marks.push(box);
+    box.setAttribute('width',String(r).length*W);box.setAttribute('x',left+(col-String(r).length)*W);
+    const digit=Math.floor(r*10/d);
+    num(digit,col,H-6);num(0,col,2*H-4);
+    y+=H;num(digit*d,col,y-6);rule(col-String(r*10).length+1,col,y);
+    cols++;bar.setAttribute('x2',left+cols*W);
+    out+=digit;r=r*10%d;$('q').textContent=out;
+    if(!r){clearInterval(timer);y+=H;num(0,col,y-4);$('msg').textContent='나머지가 0! 유한소수야.'}
+    size();
+  },900);
+};
+const steps=document.querySelectorAll('.step');let k=0;
+$('next').onclick=()=>{
+  if(k===steps.length){steps.forEach(s=>s.classList.remove('on'));k=0}else steps[k++].classList.add('on');
+  $('next').textContent=k===0?'첫 단계 보기':k<steps.length?'다음 단계':'처음부터 다시';
+};
+document.querySelectorAll('.alt').forEach(b=>b.onclick=()=>{$('pick').textContent=b.dataset.r;stack($('pick'))});
+// 1/4 꼴의 글자를 위아래 분수로 바꾼다
+function stack(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
+  while(w.nextNode())list.push(w.currentNode);
+  list.forEach(t=>{
+    const p=t.data.split(/([0-9a]+\/[0-9b]+)/);
+    if(p.length<2)return;
+    t.replaceWith(...p.map((x,i)=>{
+      if(!(i%2))return x;
+      const f=document.createElement('span');f.className='fr';f.setAttribute('role','math');f.setAttribute('aria-label',x);
+      x.split('/').forEach(v=>{const e=document.createElement('span');e.textContent=v;f.append(e)});
+      return f;
+    }));
+  });
+}
+stack(document.querySelector('main'));
+</script>
+</body>
+</html>
