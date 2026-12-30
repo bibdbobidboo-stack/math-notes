@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>피타고라스 정리</title>
+<meta name="claude:search" content="중2 수학 피타고라스 정리 온라인 개념서 샘플. 삼각형 네 조각이 움직이는 애니메이션으로 넓이를 비교하고, 변의 길이를 바꿔 보고, 확인 문제를 푼다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f3f7f6;--ink:#172b30;--card:#fff;--line:#c5d5d3;--tri:#2f7f86;--sq:#ffd86b;--sqink:#172b30;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#102024;--ink:#e6f0ee;--card:#182d32;--line:#35545a;--tri:#5fb3b8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#102024;--ink:#e6f0ee;--card:#182d32;--line:#35545a;--tri:#5fb3b8}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Gowun Dodum",sans-serif;word-break:keep-all}
+main{max-width:640px;margin:auto;padding:24px 18px}
+h1{font-size:2rem;margin:0 0 4px}h2{font-size:1.25rem;margin:36px 0 8px}
+svg{display:block;width:100%;max-width:440px;margin:12px auto;background:var(--sq);border:2px solid var(--ink)}
+polygon{fill:var(--tri);stroke:var(--ink);vector-effect:non-scaling-stroke;stroke-width:1.5}
+text{fill:var(--sqink);text-anchor:middle;dominant-baseline:middle}
+label{display:flex;gap:10px;align-items:center}input{flex:1;accent-color:var(--tri);min-width:0}
+button{font:inherit;padding:8px 20px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);cursor:pointer}
+.formula{text-align:center;font-size:1.5rem;border-block:2px solid var(--line);padding:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:8px 0}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>피타고라스 정리</h1>
+<p>직각삼각형의 세 변 사이에는 어떤 관계가 있을까?</p>
+
+<h2>움직여서 확인하기</h2>
+<p>큰 정사각형 안에 똑같은 직각삼각형 네 개가 있어. 조각을 옮기면 <b>노란 부분의 넓이</b>는 어떻게 될까?</p>
+<svg id="s" role="img" aria-label="직각삼각형 네 개가 이동하며 노란 부분이 c 제곱에서 a 제곱과 b 제곱으로 바뀌는 그림">
+<polygon/><polygon/><polygon/><polygon/><text></text><text></text><text></text>
+</svg>
+<p><button id="play">조각 옮기기</button></p>
+<label>이동 <input id="t" type="range" min="0" max="1" step="0.01" value="0"></label>
+<label>변 a = <b id="av">3</b><input id="a" type="range" min="1" max="8" value="3"></label>
+<label>변 b = <b id="bv">4</b><input id="b" type="range" min="1" max="8" value="4"></label>
+<p id="calc" aria-live="polite"></p>
+
+<h2>개념 정리</h2>
+<p>옮기기 전과 후에 큰 정사각형과 삼각형 네 개는 그대로니까, 남은 노란 부분의 넓이도 똑같아. 직각을 낀 두 변의 길이를 a, b, 빗변의 길이를 c라고 하면</p>
+<p class="formula">a² + b² = c²</p>
+<p>거꾸로, 세 변의 길이가 a² + b² = c²을 만족하는 삼각형은 빗변의 길이가 c인 직각삼각형이야.</p>
+
+<h2>확인 문제</h2>
+<details><summary>1. 직각을 낀 두 변이 6, 8이면 빗변의 길이는 얼마일까?</summary>c² = 36 + 64 = 100, c &gt; 0이니까 <b>c = 10</b></details>
+<details><summary>2. 빗변이 13, 한 변이 5이면 나머지 변의 길이는 얼마일까?</summary>x² = 169 − 25 = 144, x &gt; 0이니까 <b>x = 12</b></details>
+<details><summary>3. 세 변이 4, 5, 6인 삼각형은 직각삼각형일까?</summary>4² + 5² = 41, 6² = 36으로 서로 다르니까 <b>직각삼각형이 아니야.</b></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const P=document.querySelectorAll('polygon'),T=document.querySelectorAll('text');
+let raf;
+function draw(){
+  const a=+$('a').value,b=+$('b').value,S=a+b,t=+$('t').value;
+  $('s').setAttribute('viewBox',`0 0 ${S} ${S}`);
+  const tri=[[[0,0],[a,0],[0,b],0,a],[[S,0],[S,a],[a,0],0,0],[[S,S],[b,S],[S,a],-b,0],[[0,S],[0,b],[b,S],a,-b]];
+  tri.forEach((q,i)=>P[i].setAttribute('points',q.slice(0,3).map(p=>`${p[0]+q[3]*t},${p[1]+q[4]*t}`).join(' ')));
+  [['c²',S/2,S/2,t<.02],['a²',a/2,a/2,t>.98],['b²',a+b/2,a+b/2,t>.98]].forEach(([s,x,y,on],i)=>{
+    T[i].textContent=on?s:'';T[i].setAttribute('x',x);T[i].setAttribute('y',y);
+    T[i].style.fontSize=Math.min(S*.08,(i==1?a:i==2?b:S)*.45)+'px';
+  });
+  $('av').textContent=a;$('bv').textContent=b;
+  $('calc').textContent=`a² + b² = ${a*a} + ${b*b} = ${a*a+b*b} = c²`;
+  $('play').textContent=t>.5?'처음으로 되돌리기':'조각 옮기기';
+}
+['a','b','t'].forEach(id=>$(id).oninput=()=>{cancelAnimationFrame(raf);draw()});
+$('play').onclick=()=>{
+  cancelAnimationFrame(raf);
+  const from=+$('t').value,to=from>.5?0:1;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('t').value=to;return draw()}
+  let start;
+  const step=now=>{start??=now;const k=Math.min((now-start)/2000,1);
+    $('t').value=from+(to-from)*k;draw();if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+};
+draw();
+</script>
+</body>
+</html>
