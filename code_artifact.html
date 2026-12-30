@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피타고라스 정리 — 인터랙티브 증명</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard (한글 UI/본문) & STIX Two Text (수학 세리프 이탤릭) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-surface: #F9FAFB;
+      --border-hairline: #E5E7EB;
+      --ink-primary: #111827;
+      --ink-secondary: #6B7280;
+      --teal-stroke: #2A7B7C;
+      --teal-fill: rgba(42, 123, 124, 0.78);
+      --amber-stroke: #C88A1E;
+      --amber-fill: #F3C766;
+      --amber-soft: #FEF7E6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* 수학 전용 타이포그래피 */
+    .math-font {
+      font-family: "STIX Two Text", "Georgia", "Times New Roman", serif;
+    }
+    .math-var {
+      font-family: "STIX Two Text", "Georgia", "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 에디토리얼 헤어라인 슬라이더 */
+    input[type="range"].editorial-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 20px;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      margin: 0;
+    }
+
+    input[type="range"].editorial-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 3px;
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+
+    input[type="range"].editorial-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #111827;
+      margin-top: -6.5px;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].editorial-slider:hover::-webkit-slider-thumb,
+    input[type="range"].editorial-slider:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.12);
+      border-color: #2A7B7C;
+    }
+
+    input[type="range"].editorial-slider:active::-webkit-slider-thumb {
+      background: #2A7B7C;
+      border-color: #2A7B7C;
+      transform: scale(1.06);
+    }
+
+    /* Firefox 슬라이더 대응 */
+    input[type="range"].editorial-slider::-moz-range-track {
+      width: 100%;
+      height: 3px;
+      background: #E5E7EB;
+      border-radius: 9999px;
+    }
+
+    input[type="range"].editorial-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #111827;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    /* 이동 슬라이더는 앰버 포인트 */
+    input[type="range"].editorial-slider.amber-accent:hover::-webkit-slider-thumb,
+    input[type="range"].editorial-slider.amber-accent:focus-visible::-webkit-slider-thumb {
+      border-color: #C88A1E;
+    }
+    input[type="range"].editorial-slider.amber-accent:active::-webkit-slider-thumb {
+      background: #E5A93C;
+      border-color: #C88A1E;
+    }
+
+    /* 정사각형 캔버스 래퍼 */
+    .canvas-stage {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      position: relative;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* 프라이머리 버튼 */
+    .btn-primary {
+      background-color: #111827;
+      color: #FFFFFF;
+      border: 1px solid #111827;
+      transition: background-color 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+    }
+    .btn-primary:hover {
+      background-color: #1F2937;
+      border-color: #1F2937;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary.is-rearranged {
+      background-color: #FFFFFF;
+      color: #111827;
+      border: 1px solid #D1D5DB;
+    }
+    .btn-primary.is-rearranged:hover {
+      background-color: #F9FAFB;
+      border-color: #9CA3AF;
+    }
+  </style>
+</head>
+<body class="py-6 px-4 sm:py-9 sm:px-6">
+  <!-- 중앙 에디토리얼 컨테이너 (노션 임베드 최적화 max-w-[760px]) -->
+  <main class="max-w-[760px] mx-auto">
+
+    <!-- 헤더 영역 -->
+    <header class="mb-7 sm:mb-8">
+      <div class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.06em] uppercase text-[#2A7B7C] mb-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#2A7B7C]"></span>
+        <span>Interactive Proof · Geometry</span>
+      </div>
+      <h1 class="text-2xl sm:text-[28px] font-bold text-[#111827] tracking-tight leading-snug mb-2">
+        피타고라스 정리
+      </h1>
+      <p class="text-[14.5px] sm:text-[15px] text-[#6B7280] leading-relaxed">
+        한 변의 길이가 <span class="math-font text-[#111827]">(<span class="math-var">a</span> + <span class="math-var">b</span>)</span>인 정사각형 안에 합동인 직각삼각형 4개를 재배치해, 남은 노란 영역의 넓이가 같음을 확인해 보세요.
+      </p>
+    </header>
+
+    <!-- 시각화 & 컨트롤 메인 카드 -->
+    <section class="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-5 sm:p-8 mb-7">
+      <!-- 상단 범례 & 상태 표시 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#F3F4F6]">
+        <div class="flex items-center gap-4 text-xs text-[#6B7280]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-[3px] bg-[#2A7B7C]/80 border border-[#2A7B7C]"></span>
+            <span>직각삼각형 4개</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-[3px] bg-[#F3C766] border border-[#C88A1E]/60"></span>
+            <span>남은 정사각형 영역</span>
+          </span>
+        </div>
+        <span id="stateLabel" class="text-[11.5px] font-medium text-[#6B7280] bg-[#F9FAFB] border border-[#E5E7EB] px-2.5 py-1 rounded-full tabular-nums">
+          배치: <span class="math-var text-[#111827]">c</span>² 중심 정사각형
+        </span>
+      </div>
+
+      <!-- 고해상도 캔버스 영역 -->
+      <div class="canvas-stage mb-7">
+        <canvas id="pythagorasCanvas" aria-label="피타고라스 정리 도형 재배치 시뮬레이션"></canvas>
+      </div>
+
+      <!-- 라이브 수식 카드 -->
+      <div class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl px-4 py-4 sm:px-6 sm:py-5 mb-6 text-center">
+        <div class="text-[11px] font-medium text-[#6B7280] tracking-wide mb-2">실시간 넓이 관계식</div>
+        <div class="math-font text-[19px] sm:text-[23px] text-[#111827] leading-snug tabular-nums flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span><span class="math-var">a</span><sup>2</sup> + <span class="math-var">b</span><sup>2</sup></span>
+          <span class="text-[#9CA3AF]">=</span>
+          <span>
+            <span id="valASq" class="font-medium text-[#C88A1E]">9</span>
+            <span class="mx-1 text-[#6B7280]">+</span>
+            <span id="valBSq" class="font-medium text-[#C88A1E]">16</span>
+          </span>
+          <span class="text-[#9CA3AF]">=</span>
+          <span id="valCSq" class="font-semibold text-[#111827]">25</span>
+          <span class="text-[#9CA3AF]">=</span>
+          <span><span class="math-var">c</span><sup>2</sup></span>
+        </div>
+        <div class="mt-2.5 text-xs text-[#6B7280] math-font tabular-nums">
+          (<span class="math-var">c</span> = <span id="valC" class="font-medium text-[#111827]">5</span>)
+        </div>
+      </div>
+
+      <!-- 컨트롤 영역: 버튼 + 슬라이더 -->
+      <div class="space-y-5">
+        <!-- 버튼 행 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="toggleBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer">
+            <svg id="toggleIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+            <span id="toggleBtnText">조각 옮기기</span>
+          </button>
+
+          <button id="resetBtn" type="button" class="text-xs font-medium text-[#6B7280] hover:text-[#111827] px-3 py-2 rounded-lg hover:bg-[#F9FAFB] transition-colors cursor-pointer">
+            기본값 (3, 4, 5)
+          </button>
+        </div>
+
+        <!-- 슬라이더 그리드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-2">
+          <!-- 이동 슬라이더 -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="sliderProgress" class="font-medium text-[#111827]">이동</label>
+              <span id="readoutProgress" class="text-[#C88A1E] font-semibold tabular-nums">0%</span>
+            </div>
+            <input id="sliderProgress" type="range" min="0" max="1" step="0.005" value="0" class="editorial-slider amber-accent" />
+          </div>
+
+          <!-- 변 a 슬라이더 -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="sliderA" class="font-medium text-[#111827]">
+                변 <span class="math-var">a</span>
+              </label>
+              <span id="readoutA" class="text-[#2A7B7C] font-semibold tabular-nums">3</span>
+            </div>
+            <input id="sliderA" type="range" min="1" max="6" step="0.5" value="3" class="editorial-slider" />
+          </div>
+
+          <!-- 변 b 슬라이더 -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="sliderB" class="font-medium text-[#111827]">
+                변 <span class="math-var">b</span>
+              </label>
+              <span id="readoutB" class="text-[#2A7B7C] font-semibold tabular-nums">4</span>
+            </div>
+            <input id="sliderB" type="range" min="1" max="6" step="0.5" value="4" class="editorial-slider" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 핵심 개념 섹션 -->
+    <section class="pt-6 border-t border-[#E5E7EB]">
+      <h2 class="text-[15px] font-bold text-[#111827] mb-2.5">핵심 개념</h2>
+      <p class="text-[14px] sm:text-[14.5px] text-[#4B5563] leading-[1.75]">
+        조각을 옮기기 전과 후에 바깥 큰 정사각형의 넓이 <span class="math-font text-[#111827]">(<span class="math-var">a</span> + <span class="math-var">b</span>)<sup>2</sup></span>과 직각삼각형 4개의 넓이 합은 변하지 않습니다.
+        따라서 전체에서 삼각형 4개를 제외한 <strong class="font-semibold text-[#111827]">남은 노란 부분의 넓이</strong> 역시 항상 서로 같아야 하므로,
+        가운데 기울어진 정사각형의 넓이 <span class="math-font text-[#111827]"><span class="math-var">c</span><sup>2</sup></span>은 두 정사각형의 넓이 합 <span class="math-font text-[#111827]"><span class="math-var">a</span><sup>2</sup> + <span class="math-var">b</span><sup>2</sup></span>과 같습니다.
+      </p>
+      <div class="mt-4 inline-flex items-center gap-3 bg-[#FEF7E6] border border-[#F3C766]/70 rounded-lg px-4 py-2 math-font text-[16px] text-[#111827]">
+        <span><span class="math-var">c</span><sup>2</sup> = <span class="math-var">a</span><sup>2</sup> + <span class="math-var">b</span><sup>2</sup></span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // DOM 참조
+      const canvas = document.getElementById("pythagorasCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const sliderProgress = document.getElementById("sliderProgress");
+      const sliderA = document.getElementById("sliderA");
+      const sliderB = document.getElementById("sliderB");
+
+      const readoutProgress = document.getElementById("readoutProgress");
+      const readoutA = document.getElementById("readoutA");
+      const readoutB = document.getElementById("readoutB");
+
+      const valASq = document.getElementById("valASq");
+      const valBSq = document.getElementById("valBSq");
+      const valCSq = document.getElementById("valCSq");
+      const valC = document.getElementById("valC");
+      const stateLabel = document.getElementById("stateLabel");
+
+      const toggleBtn = document.getElementById("toggleBtn");
+      const toggleBtnText = document.getElementById("toggleBtnText");
+      const toggleIcon = document.getElementById("toggleIcon");
+      const resetBtn = document.getElementById("resetBtn");
+
+      // 시뮬레이션 상태
+      let a = 3;
+      let b = 4;
+      let t = 0; // 0: c² 배치, 1: a² + b² 배치
+      let animId = null;
+
+      // 숫자 깔끔하게 포맷팅 (정수는 그대로, 소수는 불필요한 끝자리 0 제거)
+      function fmt(val, maxDec = 2) {
+        const factor = Math.pow(10, maxDec);
+        const rounded = Math.round(val * factor) / factor;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(maxDec).replace(/\.?0+$/, "");
+      }
+
+      // 부드러운 이징 (cubic ease-in-out)
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      // 선형 보간
+      function lerp(p, q, s) {
+        return p + (q - p) * s;
+      }
+
+      // 고해상도(HiDPI) 캔버스 리사이즈
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      // 수식 및 UI 텍스트 업데이트
+      function updateUI() {
+        const aSq = a * a;
+        const bSq = b * b;
+        const cSq = aSq + bSq;
+        const c = Math.sqrt(cSq);
+
+        readoutA.textContent = fmt(a, 1);
+        readoutB.textContent = fmt(b, 1);
+        readoutProgress.textContent = `${Math.round(t * 100)}%`;
+
+        valASq.textContent = fmt(aSq, 2);
+        valBSq.textContent = fmt(bSq, 2);
+        valCSq.textContent = fmt(cSq, 2);
+        valC.textContent = fmt(c, 2);
+
+        if (t >= 0.99) {
+          toggleBtnText.textContent = "되돌리기";
+          toggleBtn.classList.add("is-rearranged");
+          toggleIcon.innerHTML = `<path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path>`;
+          stateLabel.innerHTML = `배치: <span class="math-var text-[#111827]">a</span>² + <span class="math-var text-[#111827]">b</span>² 분할`;
+        } else if (t <= 0.01) {
+          toggleBtnText.textContent = "조각 옮기기";
+          toggleBtn.classList.remove("is-rearranged");
+          toggleIcon.innerHTML = `<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>`;
+          stateLabel.innerHTML = `배치: <span class="math-var text-[#111827]">c</span>² 중심 정사각형`;
+        } else {
+          toggleBtnText.textContent = t < 0.5 ? "조각 옮기기" : "되돌리기";
+          toggleBtn.classList.toggle("is-rearranged", t >= 0.5);
+          stateLabel.innerHTML = `재배치 진행 중 (${Math.round(t * 100)}%)`;
+        }
+      }
+
+      // 다각형 그리기 헬퍼
+      function drawPoly(points, fill, stroke, lineWidth = 1.5) {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+        }
+      }
+
+      // 직각 기호(작은 사각형) 그리기 헬퍼
+      function drawRightAngleMarker(corner, dir1, dir2, size) {
+        const len1 = Math.hypot(dir1.x, dir1.y) || 1;
+        const len2 = Math.hypot(dir2.x, dir2.y) || 1;
+        const u1 = { x: (dir1.x / len1) * size, y: (dir1.y / len1) * size };
+        const u2 = { x: (dir2.x / len2) * size, y: (dir2.y / len2) * size };
+
+        ctx.beginPath();
+        ctx.moveTo(corner.x + u1.x, corner.y + u1.y);
+        ctx.lineTo(corner.x + u1.x + u2.x, corner.y + u1.y + u2.y);
+        ctx.lineTo(corner.x + u2.x, corner.y + u2.y);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+      }
+
+      // 캔버스 메인 렌더링
+      function render() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = 28; // 외곽 변 길이 라벨용 여백
+        const S = Math.min(w, h) - pad * 2; // 큰 정사각형 한 변(픽셀)
+        const ox = (w - S) / 2;
+        const oy = (h - S) / 2;
+
+        const sum = a + b;
+        const pxA = (a / sum) * S;
+        const pxB = (b / sum) * S;
+
+        // 1. 바탕(남은 노란 영역: c² 또는 a² + b²)
+        drawPoly(
+          [
+            { x: ox, y: oy },
+            { x: ox + S, y: oy },
+            { x: ox + S, y: oy + S },
+            { x: ox, y: oy + S },
+          ],
+          "#F3C766",
+          null,
+          0
+        );
+
+        // 2. 4개의 합동 직각삼각형 좌표 정의
+        // 좌표계: (0,0) ~ (S,S) 기준
+        // t = 0: 각 꼭짓점에 하나씩 배치되어 가운데 기울어진 c² 정사각형 형성
+        // t = 1: 왼쪽 아래(b×a 직사각형)와 오른쪽 위(a×b 직사각형)로 짝지어 이동해
+        //        왼쪽 위(a×a)와 오른쪽 아래(b×b) 정사각형 두 개가 남음
+
+        const triangles = [
+          // T1 (왼쪽 위 → 오른쪽 위로 평행이동하며 b×a 직사각형의 한쪽)
+          {
+            start: [
+              { x: 0, y: 0 },
+              { x: pxA, y: 0 },
+              { x: 0, y: pxB },
+            ],
+            end: [
+              { x: pxA, y: 0 },
+              { x: S, y: 0 },
+              { x: pxA, y: pxA }, // 참고: 아래 정규 직사각형 2개로 정확히 맞춤
+            ],
+          },
+        ];
+
+        // 정확한 2-직사각형 재배치 (직각삼각형 4개가 겹치거나 회전하지 않고 완벽히 평행이동만 하도록 구성)
+        // t = 0 배치:
+        //  T1(좌상): (0,0), (a,0), (0,b)         → 빗변 (a,0)-(0,b)
+        //  T2(우상): (a,0), (a+b,0), (a+b,a)     → 빗변 (a,0)-(a+b,a)
+        //  T3(우하): (a+b,a), (a+b,a+b), (b,a+b) → 빗변 (a+b,a)-(b,a+b)
+        //  T4(좌하): (0,b), (b,a+b), (0,a+b)     → 빗변 (0,b)-(b,a+b)
+        //
+        // t = 1 배치 (완벽한 두 개의 직사각형, 남는 곳은 좌상 a×a, 우하 b×b):
+        //  우상 직사각형 (가로 b, 세로 a): x ∈ [a, a+b], y ∈ [0, a]
+        //   - 삼각형 A (T2 그대로 고정!): (a,0), (a+b,0), (a+b,a)
+        //   - 삼각형 B (T4가 평행이동 (dx=+a, dy=-b)): (a,0), (a+b,a), (a,a)
+        //  좌하 직사각형 (가로 a, 세로 b): x ∈ [0, a], y ∈ [a, a+b]
+        //   - 삼각형 C (T1이 아래로 평행이동 (dx=0, dy=+a)): (0,a), (a,a), (0,a+b)
+        //   - 삼각형 D (T3가 왼쪽으로 평행이동 (dx=-b, dy=0)): (a,a), (a,a+b), (0,a+b)
+
+        const tris = [
+          // T2 (우상 - 고정 기준)
+          {
+            s: [
+              { x: pxA, y: 0 },
+              { x: S, y: 0 },
+              { x: S, y: pxA },
+            ],
+            e: [
+              { x: pxA, y: 0 },
+              { x: S, y: 0 },
+              { x: S, y: pxA },
+            ],
+            rightIdx: 1,
+          },
+          // T4 (좌하 → 우상 직사각형 아래 절반으로 이동)
+          {
+            s: [
+              { x: 0, y: pxB },
+              { x: pxB, y: S },
+              { x: 0, y: S },
+            ],
+            e: [
+              { x: pxA, y: 0 },
+              { x: S, y: pxA },
+              { x: pxA, y: pxA },
+            ],
+            rightIdx: 2,
+          },
+          // T1 (좌상 → 좌하 직사각형 위 절반으로 이동)
+          {
+            s: [
+              { x: 0, y: 0 },
+              { x: pxA, y: 0 },
+              { x: 0, y: pxB },
+            ],
+            e: [
+              { x: 0, y: pxA },
+              { x: pxA, y: pxA },
+              { x: 0, y: S },
+            ],
+            rightIdx: 0,
+          },
+          // T3 (우하 → 좌하 직사각형 아래 절반으로 이동)
+          {
+            s: [
+              { x: S, y: pxA },
+              { x: S, y: S },
+              { x: pxB, y: S },
+            ],
+            e: [
+              { x: pxA, y: pxA },
+              { x: pxA, y: S },
+              { x: 0, y: S },
+            ],
+            rightIdx: 1,
+          },
+        ];
+
+        // 3. 각 삼각형을 현재 진행도 t에 맞춰 보간 후 그리기
+        //    (실제 1:1 이동은 T1, T4의 변 길이가 정확히 일치하도록 start/end 각 점 보간)
+        const easeT = easeInOutCubic(t);
+
+        tris.forEach((tri) => {
+          const pts = tri.s.map((p, idx) => ({
+            x: ox + lerp(p.x, tri.e[idx].x, easeT),
+            y: oy + lerp(p.y, tri.e[idx].y, easeT),
+          }));
+          drawPoly(pts, "rgba(42, 123, 124, 0.84)", "#FFFFFF", 1.8);
+
+          // 직각 기호 (시작과 끝 상태 근처에서 깔끔하게 노출)
+          const markerAlpha = Math.max(0, 1 - Math.abs(t - 0.5) * 3.2);
+          if (markerAlpha < 0.95) {
+            const c = pts[tri.rightIdx];
+            const prev = pts[(tri.rightIdx + 2) % 3];
+            const next = pts[(tri.rightIdx + 1) % 3];
+            const mSize = Math.min(11, Math.min(pxA, pxB) * 0.24);
+            ctx.save();
+            ctx.globalAlpha = 1 - markerAlpha;
+            drawRightAngleMarker(
+              c,
+              { x: prev.x - c.x, y: prev.y - c.y },
+              { x: next.x - c.x, y: next.y - c.y },
+              mSize
+            );
+            ctx.restore();
+          }
+        });
+
+        // 4. 바깥 정사각형 외곽선 (선명하고 절제된 마감)
+        drawPoly(
+          [
+            { x: ox, y: oy },
+            { x: ox + S, y: oy },
+            { x: ox + S, y: oy + S },
+            { x: ox, y: oy + S },
+          ],
+          null,
+          "#111827",
+          1.75
+        );
+
+        // 5. 수식 라벨 (c² / a², b²) - 상태에 따라 부드럽게 페이드
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // t = 0 일 때 중앙 c² 라벨
+        if (t < 0.45) {
+          const alpha = Math.max(0, 1 - t / 0.35);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "#111827";
+          ctx.font = 'italic 600 28px "STIX Two Text", Georgia, serif';
+          ctx.fillText("c", ox + S / 2 - 4, oy + S / 2 + 1);
+          ctx.font = '600 16px "STIX Two Text", Georgia, serif';
+          ctx.fillText("2", ox + S / 2 + 9, oy + S / 2 - 9);
+          ctx.restore();
+        }
+
+        // t = 1 일 때 a², b² 라벨
+        if (t > 0.55) {
+          const alpha = Math.max(0, (t - 0.65) / 0.35);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "#111827";
+
+          // 좌상 a²
+          const aCenterX = ox + pxA / 2;
+          const aCenterY = oy + pxA / 2;
+          const aFontSize = Math.max(15, Math.min(26, pxA * 0.34));
+          ctx.font = `italic 600 ${aFontSize}px "STIX Two Text", Georgia, serif`;
+          ctx.fillText("a", aCenterX - aFontSize * 0.16, aCenterY + 1);
+          ctx.font = `600 ${aFontSize * 0.58}px "STIX Two Text", Georgia, serif`;
+          ctx.fillText("2", aCenterX + aFontSize * 0.32, aCenterY - aFontSize * 0.34);
+
+          // 우하 b²
+          const bCenterX = ox + pxA + pxB / 2;
+          const bCenterY = oy + pxA + pxB / 2;
+          const bFontSize = Math.max(15, Math.min(28, pxB * 0.34));
+          ctx.font = `italic 600 ${bFontSize}px "STIX Two Text", Georgia, serif`;
+          ctx.fillText("b", bCenterX - bFontSize * 0.16, bCenterY + 1);
+          ctx.font = `600 ${bFontSize * 0.58}px "STIX Two Text", Georgia, serif`;
+          ctx.fillText("2", bCenterX + bFontSize * 0.3, bCenterY - bFontSize * 0.36);
+
+          ctx.restore();
+        }
+
+        // 6. 외곽 변 길이 라벨 (a, b)
+        ctx.fillStyle = "#4B5563";
+        ctx.font = 'italic 600 15px "STIX Two Text", Georgia, serif';
+
+        // 상단 변 a, b (t=0일 때 [a | b], t=1일 때 동일하게 a | b 위치 유지)
+        ctx.fillText("a", ox + pxA / 2, oy - 13);
+        ctx.fillText("b", ox + pxA + pxB / 2, oy - 13);
+
+        // 왼쪽 변 (t=0: [b | a], t=1: [a | b])
+        const leftTopY = lerp(oy + pxB / 2, oy + pxA / 2, easeT);
+        const leftBotY = lerp(oy + pxB + pxA / 2, oy + pxA + pxB / 2, easeT);
+        ctx.save();
+        if (t < 0.5) {
+          ctx.globalAlpha = 1 - t * 2;
+          ctx.fillText("b", ox - 14, oy + pxB / 2);
+          ctx.fillText("a", ox - 14, oy + pxB + pxA / 2);
+        } else {
+          ctx.globalAlpha = (t - 0.5) * 2;
+          ctx.fillText("a", ox - 14, oy + pxA / 2);
+          ctx.fillText("b", ox - 14, oy + pxA + pxB / 2);
+        }
+        ctx.restore();
+      }
+
+      // 부드러운 토글 애니메이션 실행
+      function animateTo(target) {
+        if (animId) cancelAnimationFrame(animId);
+        const startT = t;
+        const dist = target - startT;
+        const duration = 620; // ms
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          t = startT + dist * progress;
+          sliderProgress.value = t.toFixed(3);
+          updateUI();
+          render();
+
+          if (progress < 1) {
+            animId = requestAnimationFrame(step);
+          } else {
+            animId = null;
+          }
+        }
+        animId = requestAnimationFrame(step);
+      }
+
+      // 이벤트 연결
+      sliderProgress.addEventListener("input", (e) => {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        t = parseFloat(e.target.value);
+        updateUI();
+        render();
+      });
+
+      sliderA.addEventListener("input", (e) => {
+        a = parseFloat(e.target.value);
+        updateUI();
+        render();
+      });
+
+      sliderB.addEventListener("input", (e) => {
+        b = parseFloat(e.target.value);
+        updateUI();
+        render();
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        const target = t < 0.5 ? 1 : 0;
+        animateTo(target);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        a = 3;
+        b = 4;
+        t = 0;
+        sliderA.value = 3;
+        sliderB.value = 4;
+        sliderProgress.value = 0;
+        updateUI();
+        render();
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // 초기화
+      window.addEventListener("load", () => {
+        updateUI();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
