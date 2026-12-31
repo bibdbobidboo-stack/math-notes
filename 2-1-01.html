@@ -1,143 +1,697 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>01 유리수와 소수</title>
-<style>
-:root{color-scheme:light}
-body{margin:0;background:#fff;color:#1a1a1a;font:17px/1.7 sans-serif;word-break:keep-all}
-main{max-width:600px;margin:auto;padding:16px 18px 48px}
-header{display:flex;gap:12px;align-items:flex-start;border-top:4px solid #d3222a;border-bottom:1px solid #d3222a;padding:12px 0}
-header b{font-size:32px;line-height:1.3}h1{font-size:28px;margin:0;line-height:1.5}header p{margin:0;font-size:15px}
-.grade{margin-left:auto;border:1.5px solid #d3222a;border-radius:20px;padding:0 14px;white-space:nowrap;font-weight:bold}
-h2{font-size:20px;margin:40px 0 10px;border-left:6px solid #d3222a;padding-left:10px}
-.card{border:1px solid #bbb;border-radius:10px;padding:10px 16px;margin:8px 0}
-input{width:4em;font:inherit;padding:6px;border:1px solid #888;border-radius:8px}
-button{font:inherit;padding:7px 18px;border:1.5px solid #d3222a;border-radius:8px;background:#d3222a;color:#fff;cursor:pointer}
-button.alt{background:#fff;color:#d3222a;text-align:left;display:block;width:100%;margin:8px 0}
-#q{font-size:26px;word-break:break-all;margin:10px 0}
-#chips{display:flex;flex-wrap:wrap;gap:6px}#chips span{border:1px solid #888;border-radius:6px;padding:0 10px}
-#chips .same{background:#d3222a;color:#fff}
-.step{display:none}.step.on{display:block}
-summary{cursor:pointer}
-.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 3px;font-size:.9em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
-header b,.grade{color:#d3222a}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>01 유리수와 소수 - 카드형 온라인 교재</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard / Noto Sans KR 느낌을 주는 Inter & 시스템 한글 폰트 조합 -->
+  <style>
+    :root {
+      --primary: #d32f2f;
+      --primary-light: #fff5f5;
+      --text-main: #1f2937;
+      --text-sub: #4b5563;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background-color: #f3f4f6;
+      color: var(--text-main);
+      overflow: hidden; /* 이중 스크롤 방지 */
+    }
+
+    .app-shell {
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 카드 전환 애니메이션 */
+    .card-pane {
+      display: none;
+      animation: cardFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-pane.active {
+      display: flex;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 깔끔한 분수 UI */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.05;
+    }
+    .frac .top {
+      border-bottom: 1.5px solid #1f2937;
+      padding: 0 5px 2px;
+      font-weight: 700;
+    }
+    .frac .bottom {
+      padding: 2px 5px 0;
+      font-weight: 700;
+    }
+
+    /* 세로셈 박스 스타일 */
+    .division-board {
+      font-family: "Courier New", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    .step-highlight {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border-radius: 6px;
+      padding: 0 4px;
+      font-weight: 800;
+      transition: all 0.25s ease;
+    }
+
+    .step-blue {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 6px;
+      padding: 0 4px;
+      font-weight: 800;
+      transition: all 0.25s ease;
+    }
+
+    .fade-step {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .fade-step.hidden-step {
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+    .fade-step.visible-step {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
 </head>
 <body>
-<main>
-<header><b>01</b><div><h1>유리수와 소수</h1><p>분수를 소수로 바꾸면 언제 끝날까?</p></div><span class="grade">중2-1</span></header>
+  <div class="app-shell">
+    <!-- 상단 헤더 & 진행바 -->
+    <header class="px-4 pt-3.5 pb-2.5 border-b border-gray-200 bg-white shrink-0">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#d32f2f]"></span>
+          <h1 class="text-sm font-bold text-gray-800 tracking-tight">01 유리수와 소수</h1>
+        </div>
+        <span id="pageBadge" class="text-xs font-bold text-[#d32f2f] bg-[#fff5f5] border border-red-200 px-2.5 py-0.5 rounded-full">
+          1 / 6
+        </span>
+      </div>
+      <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-[#d32f2f] rounded-full transition-all duration-300" style="width: 16.66%;"></div>
+      </div>
+    </header>
 
-<h2>용어 뜻</h2>
-<div class="card"><b>유리수</b> 有理數 · rational number<br><b>소수</b> 小數 · decimal<br><b>유한</b> 有限 · finite (끝이 있다)<br><b>무한</b> 無限 · infinite (끝이 없다)</div>
+    <!-- 카드 본문 영역 -->
+    <main id="cardDeck" class="flex-1 relative overflow-hidden bg-white">
 
-<h2>핵심 개념</h2>
-<div class="card"><b>유리수</b>: 분수 a/b (a, b는 정수, b ≠ 0) 꼴로 나타낼 수 있는 수</div>
-<div class="card"><b>유한소수</b>: 소수점 아래가 끝나는 소수 (0.125)<br><b>무한소수</b>: 끝없이 이어지는 소수 (0.333…)</div>
-<p>직접 나눠 보자. 1÷8과 1÷7은 어떻게 다를까?</p>
-<p><input id="n" type="number" min="1" max="99" value="1" aria-label="분자"> ÷ <input id="d" type="number" min="2" max="40" value="7" aria-label="분모"> <button id="go">나눠 보기</button></p>
-<p id="q" aria-live="polite"></p>
-<div style="overflow-x:auto"><svg id="long" width="0" height="0" font-size="20" fill="#1a1a1a" role="img" aria-label="세로셈"></svg></div>
-<p>나머지가 생긴 순서</p>
-<div id="chips" aria-label="나머지가 생긴 순서"></div>
-<p id="msg" aria-live="polite"></p>
+      <!-- 카드 1: 표지 -->
+      <section class="card-pane active absolute inset-0 flex-col justify-between p-6 overflow-y-auto">
+        <div class="my-auto">
+          <div class="border-t-4 border-[#d32f2f] border-b-2 border-b-[#d32f2f] py-8 px-1">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-baseline gap-2">
+                <span class="text-3xl font-black text-[#d32f2f]">01</span>
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">유리수와 소수</h2>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-[#d32f2f] border-2 border-[#d32f2f] px-2.5 py-1 rounded-full">
+                중2-1
+              </span>
+            </div>
+            <p class="text-lg font-medium text-gray-700 leading-relaxed pl-1">
+              분수를 소수로 바꾸면 언제 끝날까?
+            </p>
+          </div>
 
-<h2>공식·규칙</h2>
-<div class="card">기약분수의 분모에 소인수가 <b>2나 5뿐</b>이면 유한소수!</div>
+          <div class="mt-6 bg-[#fff5f5] border border-red-100 rounded-xl p-4 flex items-start gap-3">
+            <span class="text-lg leading-none mt-0.5">💡</span>
+            <p class="text-sm text-gray-700 leading-relaxed">
+              <strong class="text-[#d32f2f]">선생님 없이 혼자 읽어도 이해되는 과정 시연 교재</strong><br />
+              한 장씩 넘기며 계산이 멈추는 순간을 눈으로 따라가 보세요.
+            </p>
+          </div>
+        </div>
 
-<h2>푸는 순서</h2>
-<div class="card">① 기약분수로 만들기<br>② 분모를 소인수분해하기<br>③ 소인수가 2, 5뿐인지 확인하기</div>
+        <p class="text-center text-xs text-gray-400 pt-4">
+          아래 <strong>다음</strong> 버튼이나 좌우 스와이프로 넘겨보세요
+        </p>
+      </section>
 
-<h2>예제</h2>
-<p><b>9/60은 유한소수일까?</b></p>
-<div class="card step"><b>① 약분</b><br>9/60 = 3/20</div>
-<div class="card step"><b>② 분모 소인수분해</b><br>20 = 2² × 5</div>
-<div class="card step"><b>③ 판정</b><br>소인수가 2와 5뿐이니까 <b>유한소수</b> (0.15)</div>
-<button id="next">첫 단계 보기</button>
+      <!-- 카드 2: 용어 뜻 -->
+      <section class="card-pane absolute inset-0 flex-col gap-4 p-5 overflow-y-auto">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-[#d32f2f] rounded-sm inline-block"></span>
+          <h2 class="text-xl font-extrabold text-gray-900">용어 뜻</h2>
+        </div>
 
-<h2>실수 주의</h2>
-<p>3/12은 유한소수일까? 맞는 풀이를 골라 봐.</p>
-<button class="alt" data-r="앗! 약분을 먼저 해야 해. 분모만 보면 틀려.">A. 12 = 2² × 3이고 3이 있으니까 무한소수</button>
-<button class="alt" data-r="정답! 약분하면 1/4, 분모 소인수는 2뿐이야.">B. 3/12 = 1/4이고 4 = 2²이니까 유한소수</button>
-<p id="pick" aria-live="polite"></p>
+        <div class="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm space-y-4">
+          <div class="pb-3.5 border-b border-dashed border-gray-200">
+            <div class="text-base font-extrabold text-gray-900">유리수 <span class="text-sm font-medium text-gray-500">有理數 · rational number</span></div>
+            <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">두 정수의 비(분수)로 나타낼 수 있는 수</p>
+          </div>
 
-<h2>시험 포인트</h2>
-<details class="card"><summary>a/84가 유한소수가 되는 가장 작은 자연수 a는?</summary>84 = 2² × 3 × 7이야. 3과 7이 약분돼야 하니까 <b>a = 21</b></details>
-<details class="card"><summary>6/45는 유한소수일까?</summary>약분하면 2/15, 15 = 3 × 5야. 3이 있으니까 <b>무한소수</b></details>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-let timer;
-const NS='http://www.w3.org/2000/svg',W=24,H=30;
-function el(tag,at,text){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(text!==undefined)e.textContent=text;$('long').append(e);return e}
-$('go').onclick=()=>{
-  clearInterval(timer);
-  const n=Math.floor(+$('n').value),d=Math.floor(+$('d').value);
-  $('chips').textContent='';$('q').textContent='';$('long').textContent='';$('long').setAttribute('height',0);$('long').setAttribute('width',0);
-  if(!(n>=1&&n<=99&&d>=2&&d<=40)){$('msg').textContent='분자는 1~99, 분모는 2~40의 자연수를 넣어 줘.';return}
-  const L=String(n).length,q0=Math.floor(n/d),left=70;
-  let r=n%d,y=2*H,cols=L,out=`${n} ÷ ${d} = ${q0}`;
-  const x=c=>left+c*W+W/2;
-  const num=(v,end,yy)=>[...String(v)].forEach((ch,i,a)=>el('text',{x:x(end-a.length+1+i),y:yy,'text-anchor':'middle'},ch));
-  const rule=(from,to,yy)=>el('line',{x1:left+from*W,x2:left+(to+1)*W,y1:yy,y2:yy,stroke:'#1a1a1a','stroke-width':1.5});
-  const size=()=>{$('long').setAttribute('width',left+cols*W+10);$('long').setAttribute('height',y+12)};
-  num(q0,L-1,H-6);num(n,L-1,y-4);
-  el('text',{x:left-18,y:y-4,'text-anchor':'end'},d);
-  el('path',{d:`M${left-12} ${H+4} q10 ${H/2} 0 ${H-2}`,fill:'none',stroke:'#1a1a1a','stroke-width':1.5});
-  const bar=el('line',{x1:left-12,x2:left+L*W,y1:H+4,y2:H+4,stroke:'#1a1a1a','stroke-width':1.5});
-  if(q0){y+=H;num(q0*d,L-1,y-6);rule(0,L-1,y)}
-  $('q').textContent=out;size();
-  if(!r){y+=H;num(0,L-1,y-4);size();$('msg').textContent='나누어떨어져서 몫이 정수야.';return}
-  out+='.';$('msg').textContent='나머지를 잘 봐!';
-  el('circle',{cx:left+L*W,cy:H-8,r:2.5});el('circle',{cx:left+L*W,cy:2*H-6,r:2.5});
-  const seen=[],marks=[];
-  timer=setInterval(()=>{
-    const c=document.createElement('span');c.textContent=r;$('chips').append(c);
-    const at=seen.indexOf(r),col=cols;
-    y+=H;
-    const box=el('rect',{x:left+(col-String(r*10).length)*W,y:y-H+5,width:String(r*10).length*W,height:H-6,rx:5,fill:'none'});
-    num(at>=0?r:r*10,at>=0?col-1:col,y-4);
-    if(at>=0){
-      clearInterval(timer);c.className=$('chips').children[at].className='same';
-      box.setAttribute('x',left+(col-String(r).length)*W);box.setAttribute('width',String(r).length*W);
-      [box,marks[at]].forEach(m=>{m.setAttribute('fill','#ffe58a')});
-      size();$('q').textContent=out+'…';
-      $('msg').textContent=`나머지 ${r}이(가) 또 나왔어. 계산이 반복되니까 무한소수야!`;return;
+          <div class="pb-3.5 border-b border-dashed border-gray-200">
+            <div class="text-base font-extrabold text-gray-900">소수 <span class="text-sm font-medium text-gray-500">小數 · decimal</span></div>
+            <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">소수점을 사용해 0과 1 사이의 값을 나타내는 수</p>
+          </div>
+
+          <div class="pb-3.5 border-b border-dashed border-gray-200">
+            <div class="text-base font-extrabold text-gray-900">유한 <span class="text-sm font-medium text-gray-500">有限 · finite</span></div>
+            <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">끝이 있다 (소수점 아래 숫자가 유한 개)</p>
+          </div>
+
+          <div>
+            <div class="text-base font-extrabold text-gray-900">무한 <span class="text-sm font-medium text-gray-500">無限 · infinite</span></div>
+            <p class="text-sm text-gray-600 mt-1.5 leading-relaxed">끝이 없다 (소수점 아래 숫자가 끝없이 이어짐)</p>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-3.5 text-xs text-gray-600 leading-relaxed border border-gray-100">
+          한자를 함께 보면 뜻이 훨씬 오래 기억됩니다. <strong>유한(有限)</strong>은 한계가 있다는 뜻, <strong>무한(無限)</strong>은 한계가 없다는 뜻이에요.
+        </div>
+      </section>
+
+      <!-- 카드 3: 핵심 개념 -->
+      <section class="card-pane absolute inset-0 flex-col gap-4 p-5 overflow-y-auto">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-[#d32f2f] rounded-sm inline-block"></span>
+          <h2 class="text-xl font-extrabold text-gray-900">핵심 개념</h2>
+        </div>
+
+        <div class="border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
+          <p class="text-base text-gray-800 leading-loose font-medium">
+            <strong class="text-gray-900 font-extrabold">유리수:</strong> 분수
+            <span class="frac"><span class="top"><em>a</em></span><span class="bottom"><em>b</em></span></span>
+            (<em>a</em>, <em>b</em>는 정수, <strong class="text-[#d32f2f]"><em>b</em> ≠ 0</strong>) 꼴로 나타낼 수 있는 수
+          </p>
+        </div>
+
+        <div class="bg-[#fff5f5] border-l-4 border-[#d32f2f] rounded-r-xl p-4 space-y-2">
+          <div class="flex items-center gap-1.5 text-sm font-extrabold text-[#d32f2f]">
+            <span>❓</span>
+            <span>혼자 읽을 때 멈추는 질문</span>
+          </div>
+          <p class="text-sm font-bold text-gray-900">왜 분모 <em>b</em>는 0이 되면 안 될까?</p>
+          <p class="text-sm text-gray-700 leading-relaxed">
+            예를 들어 <strong>6 ÷ 0 = □</strong>라고 써 볼까요?<br />
+            이 식이 맞으려면 <strong>□ × 0 = 6</strong>이어야 합니다.<br />
+            그런데 어떤 수를 0에 곱해도 결과는 항상 <strong>0</strong>이 되죠. 6을 만들 수 있는 수는 없기 때문에 <strong>0으로 나누는 계산은 정의할 수 없습니다.</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- 카드 4: 과정 시연 ① 유한소수 (1 ÷ 4 = 0.25) -->
+      <section class="card-pane absolute inset-0 flex-col gap-3.5 p-5 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 bg-[#d32f2f] rounded-sm inline-block"></span>
+            <h2 class="text-lg font-extrabold text-gray-900">과정 시연 ① 유한소수</h2>
+          </div>
+          <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">끝이 있는 경우</span>
+        </div>
+
+        <!-- 인터랙티브 세로셈 시연 박스 -->
+        <div class="border border-gray-200 rounded-2xl bg-gray-50 p-4 shadow-inner">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-extrabold text-gray-800">
+              <span class="frac"><span class="top">1</span><span class="bottom">4</span></span> = 1 ÷ 4 세로셈
+            </span>
+            <span id="finStepLabel" class="text-xs font-bold text-[#d32f2f] bg-white border border-red-200 px-2 py-0.5 rounded-md">
+              단계 1 / 4
+            </span>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-xl p-4 flex justify-center">
+            <div class="division-board text-lg sm:text-xl leading-relaxed w-48 select-none">
+              <!-- 몫 -->
+              <div class="text-right pr-2 font-bold text-gray-900">
+                <span id="finQ0" class="fade-step visible-step">0.</span><span id="finQ1" class="fade-step hidden-step text-blue-700">2</span><span id="finQ2" class="fade-step hidden-step text-[#d32f2f]">5</span>
+              </div>
+              <!-- 나눗셈 기호 -->
+              <div class="flex items-center border-t-2 border-gray-800 pt-1">
+                <span class="pr-2 font-bold text-gray-700">4)</span>
+                <span class="flex-1 text-right pr-2 font-bold">
+                  1<span id="finD0" class="fade-step visible-step text-blue-600">.0</span><span id="finD1" class="fade-step hidden-step text-blue-600">0</span>
+                </span>
+              </div>
+              <!-- 1단계: 8 -->
+              <div id="finRow1" class="fade-step hidden-step text-right pr-6 text-gray-600">
+                8
+              </div>
+              <div id="finLine1" class="fade-step hidden-step border-t border-gray-400 my-0.5 ml-8 mr-1"></div>
+              <div id="finRow2" class="fade-step hidden-step text-right pr-2 font-bold">
+                <span class="text-gray-800">2</span><span id="finZeroDown" class="step-blue">0</span>
+              </div>
+              <!-- 2단계: 20 -->
+              <div id="finRow3" class="fade-step hidden-step text-right pr-2 text-gray-600">
+                20
+              </div>
+              <div id="finLine2" class="fade-step hidden-step border-t border-gray-400 my-0.5 ml-8 mr-1"></div>
+              <div id="finRow4" class="fade-step hidden-step text-right pr-2">
+                <span class="step-highlight">0 (정지!)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 컨트롤 버튼 -->
+          <div class="flex gap-2 mt-3">
+            <button id="finAutoBtn" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg bg-[#d32f2f] text-white active:scale-[0.98] transition">
+              ▶ 자동 재생
+            </button>
+            <button id="finNextBtn" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white border border-gray-300 text-gray-800 active:scale-[0.98] transition">
+              다음 단계 →
+            </button>
+            <button id="finResetBtn" type="button" class="px-3 py-2 text-xs font-bold rounded-lg bg-white border border-gray-300 text-gray-600 active:scale-[0.98] transition">
+              처음으로
+            </button>
+          </div>
+        </div>
+
+        <!-- 따라 읽기 설명 -->
+        <div id="finExplainBox" class="bg-white border border-gray-200 rounded-xl p-3.5 text-sm text-gray-700 leading-relaxed shadow-sm">
+          <strong class="text-gray-900">1단계:</strong> 1을 4로 바로 못 나누니 소수점을 찍고 <span class="text-blue-700 font-bold">0을 내려 1.0</span>으로 만듭니다.
+        </div>
+      </section>
+
+      <!-- 카드 5: 과정 시연 ② 무한소수/순환소수 (1 ÷ 3 = 0.333...) -->
+      <section class="card-pane absolute inset-0 flex-col gap-3.5 p-5 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-6 bg-[#d32f2f] rounded-sm inline-block"></span>
+            <h2 class="text-lg font-extrabold text-gray-900">과정 시연 ② 순환소수</h2>
+          </div>
+          <span class="text-xs font-bold text-[#d32f2f] bg-[#fff5f5] border border-red-200 px-2.5 py-0.5 rounded-full">반복되는 경우</span>
+        </div>
+
+        <!-- 인터랙티브 세로셈 시연 박스 -->
+        <div class="border border-gray-200 rounded-2xl bg-gray-50 p-4 shadow-inner">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm font-extrabold text-gray-800">
+              <span class="frac"><span class="top">1</span><span class="bottom">3</span></span> = 1 ÷ 3 세로셈
+            </span>
+            <span id="infStepLabel" class="text-xs font-bold text-[#d32f2f] bg-white border border-red-200 px-2 py-0.5 rounded-md">
+              단계 1 / 4
+            </span>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-xl p-4 flex justify-center">
+            <div class="division-board text-lg sm:text-xl leading-relaxed w-52 select-none">
+              <!-- 몫 -->
+              <div class="text-right pr-2 font-bold text-gray-900">
+                <span>0.</span><span id="infQ1" class="fade-step hidden-step text-gray-900">3</span><span id="infQ2" class="fade-step hidden-step text-[#d32f2f]">3</span><span id="infQ3" class="fade-step hidden-step text-[#d32f2f]">3…</span>
+              </div>
+              <!-- 나눗셈 기호 -->
+              <div class="flex items-center border-t-2 border-gray-800 pt-1">
+                <span class="pr-2 font-bold text-gray-700">3)</span>
+                <span class="flex-1 text-right pr-2 font-bold">
+                  <span class="step-highlight">1</span>.0
+                </span>
+              </div>
+              <!-- 1회 -->
+              <div id="infRow1" class="fade-step hidden-step text-right pr-6 text-gray-600">9</div>
+              <div id="infLine1" class="fade-step hidden-step border-t border-gray-400 my-0.5 ml-8 mr-1"></div>
+              <div id="infRow2" class="fade-step hidden-step text-right pr-4 font-bold">
+                <span class="step-highlight">1</span><span class="text-blue-600">0</span>
+              </div>
+              <!-- 2회 -->
+              <div id="infRow3" class="fade-step hidden-step text-right pr-4 text-gray-600">9</div>
+              <div id="infLine2" class="fade-step hidden-step border-t border-gray-400 my-0.5 ml-10 mr-1"></div>
+              <div id="infRow4" class="fade-step hidden-step text-right pr-2 font-bold">
+                <span class="step-highlight">1 (또 반복!)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 컨트롤 버튼 -->
+          <div class="flex gap-2 mt-3">
+            <button id="infAutoBtn" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg bg-[#d32f2f] text-white active:scale-[0.98] transition">
+              ▶ 자동 재생
+            </button>
+            <button id="infNextBtn" type="button" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white border border-gray-300 text-gray-800 active:scale-[0.98] transition">
+              다음 단계 →
+            </button>
+            <button id="infResetBtn" type="button" class="px-3 py-2 text-xs font-bold rounded-lg bg-white border border-gray-300 text-gray-600 active:scale-[0.98] transition">
+              처음으로
+            </button>
+          </div>
+        </div>
+
+        <!-- 따라 읽기 설명 -->
+        <div id="infExplainBox" class="bg-white border border-gray-200 rounded-xl p-3.5 text-sm text-gray-700 leading-relaxed shadow-sm">
+          <strong class="text-gray-900">1단계:</strong> 처음 시작하는 수(피제수)는 <span class="text-[#d32f2f] font-bold">1</span>입니다. 0을 내려 10 ÷ 3을 준비합니다.
+        </div>
+      </section>
+
+      <!-- 카드 6: 스스로 점검 -->
+      <section class="card-pane absolute inset-0 flex-col gap-4 p-5 overflow-y-auto">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-[#d32f2f] rounded-sm inline-block"></span>
+          <h2 class="text-xl font-extrabold text-gray-900">스스로 점검</h2>
+        </div>
+
+        <div class="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm space-y-3">
+          <p class="text-sm font-medium text-gray-700 leading-relaxed">
+            아래 두 분수를 소수로 바꿀 때, <strong>나머지가 0으로 멈출지(유한소수)</strong> 아니면 <strong>같은 나머지가 반복될지(순환소수)</strong> 먼저 예상해 보세요.
+          </p>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl py-4 text-center">
+              <span class="text-xs font-bold text-gray-400 block mb-1">문제 1</span>
+              <span class="text-2xl font-extrabold text-gray-900">
+                <span class="frac"><span class="top">3</span><span class="bottom">8</span></span>
+              </span>
+            </div>
+            <div class="bg-gray-50 border border-gray-200 rounded-xl py-4 text-center">
+              <span class="text-xs font-bold text-gray-400 block mb-1">문제 2</span>
+              <span class="text-2xl font-extrabold text-gray-900">
+                <span class="frac"><span class="top">5</span><span class="bottom">6</span></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 정답·풀이 토글 버튼 -->
+        <button id="toggleAnswerBtn" type="button" class="w-full py-3 px-4 rounded-xl border-2 border-[#d32f2f] text-[#d32f2f] font-bold text-sm bg-[#fff5f5] flex items-center justify-center gap-2 active:scale-[0.99] transition">
+          <span id="toggleAnswerText">정답·풀이 펼치기</span>
+          <span id="toggleArrow" class="transition-transform duration-200">▼</span>
+        </button>
+
+        <div id="answerBox" class="hidden bg-white border border-red-200 rounded-2xl p-4 space-y-3 shadow-sm">
+          <div class="pb-3 border-b border-dashed border-gray-200">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-extrabold text-gray-900">문제 1 · <span class="frac"><span class="top">3</span><span class="bottom">8</span></span> = 0.375</span>
+              <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">유한소수</span>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              3 ÷ 8을 세로셈하면 0.3 → 0.37 → 0.375에서 <strong>나머지가 0</strong>이 되어 깔끔하게 멈춥니다.
+            </p>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-extrabold text-gray-900">문제 2 · <span class="frac"><span class="top">5</span><span class="bottom">6</span></span> = 0.8333…</span>
+              <span class="text-xs font-bold text-[#d32f2f] bg-[#fff5f5] px-2 py-0.5 rounded-full">순환소수</span>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">
+              5 ÷ 6을 계산하면 0.8 뒤에 <strong>나머지 2</strong>가 계속 반복되어 숫자 3이 끝없이 이어집니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 하단 엄지 버튼 내비게이션 -->
+    <footer class="px-4 py-3 border-t border-gray-200 bg-white flex items-center gap-2.5 shrink-0" style="padding-bottom: calc(12px + env(safe-area-inset-bottom));">
+      <button id="prevBtn" type="button" disabled class="flex-1 py-3 rounded-xl border border-gray-300 bg-white text-gray-800 font-bold text-sm disabled:opacity-35 disabled:cursor-not-allowed active:bg-gray-50 transition">
+        ← 이전
+      </button>
+      <button id="nextBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#d32f2f] text-white font-bold text-sm shadow-sm disabled:opacity-40 disabled:cursor-not-allowed active:bg-red-800 transition">
+        다음 →
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    // ==============================
+    // 1. 카드 내비게이션 상태 관리
+    // ==============================
+    const cards = Array.from(document.querySelectorAll('.card-pane'));
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageBadge = document.getElementById('pageBadge');
+    const progressBar = document.getElementById('progressBar');
+    const cardDeck = document.getElementById('cardDeck');
+
+    let currentIndex = 0;
+
+    function renderCard() {
+      cards.forEach((card, idx) => {
+        if (idx === currentIndex) {
+          card.classList.add('active');
+          card.scrollTop = 0;
+        } else {
+          card.classList.remove('active');
+        }
+      });
+
+      const total = cards.length;
+      pageBadge.textContent = `${currentIndex + 1} / ${total}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      if (currentIndex === total - 1) {
+        nextBtn.textContent = '학습 완료';
+        nextBtn.disabled = true;
+      } else {
+        nextBtn.textContent = '다음 →';
+        nextBtn.disabled = false;
+      }
     }
-    seen.push(r);marks.push(box);
-    box.setAttribute('width',String(r).length*W);box.setAttribute('x',left+(col-String(r).length)*W);
-    const digit=Math.floor(r*10/d);
-    num(digit,col,H-6);num(0,col,2*H-4);
-    y+=H;num(digit*d,col,y-6);rule(col-String(r*10).length+1,col,y);
-    cols++;bar.setAttribute('x2',left+cols*W);
-    out+=digit;r=r*10%d;$('q').textContent=out;
-    if(!r){clearInterval(timer);y+=H;num(0,col,y-4);$('msg').textContent='나머지가 0! 유한소수야.'}
-    size();
-  },900);
-};
-const steps=document.querySelectorAll('.step');let k=0;
-$('next').onclick=()=>{
-  if(k===steps.length){steps.forEach(s=>s.classList.remove('on'));k=0}else steps[k++].classList.add('on');
-  $('next').textContent=k===0?'첫 단계 보기':k<steps.length?'다음 단계':'처음부터 다시';
-};
-document.querySelectorAll('.alt').forEach(b=>b.onclick=()=>{$('pick').textContent=b.dataset.r;stack($('pick'))});
-// 1/4 꼴의 글자를 위아래 분수로 바꾼다
-function stack(root){
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
-  while(w.nextNode())list.push(w.currentNode);
-  list.forEach(t=>{
-    const p=t.data.split(/([0-9a]+\/[0-9b]+)/);
-    if(p.length<2)return;
-    t.replaceWith(...p.map((x,i)=>{
-      if(!(i%2))return x;
-      const f=document.createElement('span');f.className='fr';f.setAttribute('role','math');f.setAttribute('aria-label',x);
-      x.split('/').forEach(v=>{const e=document.createElement('span');e.textContent=v;f.append(e)});
-      return f;
-    }));
-  });
-}
-stack(document.querySelector('main'));
-</script>
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCard();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < cards.length - 1) {
+        currentIndex++;
+        renderCard();
+      }
+    });
+
+    // 키보드 좌우 방향키 지원
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && currentIndex < cards.length - 1) {
+        currentIndex++;
+        renderCard();
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        currentIndex--;
+        renderCard();
+      }
+    });
+
+    // 모바일 좌우 스와이프 지원
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    cardDeck.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    cardDeck.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 55) {
+        if (diff > 0 && currentIndex < cards.length - 1) {
+          currentIndex++;
+          renderCard();
+        } else if (diff < 0 && currentIndex > 0) {
+          currentIndex--;
+          renderCard();
+        }
+      }
+    }, { passive: true });
+
+    // ==============================
+    // 2. 과정 시연 ① 유한소수 (1 ÷ 4)
+    // ==============================
+    let finStep = 1;
+    let finTimer = null;
+
+    const finMessages = [
+      '<strong class="text-gray-900">1단계:</strong> 1을 4로 바로 못 나누니 소수점을 찍고 <span class="text-blue-700 font-bold">0을 내려 1.0</span>으로 만듭니다.',
+      '<strong class="text-gray-900">2단계:</strong> 10 안에 4가 <strong>2번</strong> 들어가므로 몫에 2를 적고, 10 - 8 = <strong>나머지 2</strong>가 남습니다.',
+      '<strong class="text-gray-900">3단계:</strong> 남은 2 뒤에 <span class="text-blue-700 font-bold">0을 하나 더 붙여 20</span>으로 만듭니다.',
+      '<strong class="text-[#d32f2f]">4단계 (정지!):</strong> 20 ÷ 4 = 5, <strong>나머지가 0</strong>이 되어 계산이 끝납니다. 따라서 <strong>유한소수</strong>입니다!'
+    ];
+
+    function setVis(id, visible) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('visible-step', visible);
+      el.classList.toggle('hidden-step', !visible);
+    }
+
+    function renderFinStep() {
+      document.getElementById('finStepLabel').textContent = `단계 ${finStep} / 4`;
+      document.getElementById('finExplainBox').innerHTML = finMessages[finStep - 1];
+
+      setVis('finQ1', finStep >= 2);
+      setVis('finRow1', finStep >= 2);
+      setVis('finLine1', finStep >= 2);
+      setVis('finRow2', finStep >= 2);
+
+      setVis('finD1', finStep >= 3);
+      setVis('finZeroDown', finStep >= 3);
+
+      setVis('finQ2', finStep >= 4);
+      setVis('finRow3', finStep >= 4);
+      setVis('finLine2', finStep >= 4);
+      setVis('finRow4', finStep >= 4);
+    }
+
+    function stopFinAuto() {
+      if (finTimer) {
+        clearInterval(finTimer);
+        finTimer = null;
+        document.getElementById('finAutoBtn').textContent = '▶ 자동 재생';
+      }
+    }
+
+    document.getElementById('finNextBtn').addEventListener('click', () => {
+      stopFinAuto();
+      finStep = finStep < 4 ? finStep + 1 : 1;
+      renderFinStep();
+    });
+
+    document.getElementById('finResetBtn').addEventListener('click', () => {
+      stopFinAuto();
+      finStep = 1;
+      renderFinStep();
+    });
+
+    document.getElementById('finAutoBtn').addEventListener('click', () => {
+      if (finTimer) {
+        stopFinAuto();
+        return;
+      }
+      if (finStep === 4) {
+        finStep = 1;
+        renderFinStep();
+      }
+      document.getElementById('finAutoBtn').textContent = '⏸ 일시정지';
+      finTimer = setInterval(() => {
+        if (finStep < 4) {
+          finStep++;
+          renderFinStep();
+        } else {
+          stopFinAuto();
+        }
+      }, 1300);
+    });
+
+    // ==============================
+    // 3. 과정 시연 ② 순환소수 (1 ÷ 3)
+    // ==============================
+    let infStep = 1;
+    let infTimer = null;
+
+    const infMessages = [
+      '<strong class="text-gray-900">1단계:</strong> 처음 시작하는 수(피제수)는 <span class="text-[#d32f2f] font-bold">1</span>입니다. 0을 내려 10 ÷ 3을 준비합니다.',
+      '<strong class="text-gray-900">2단계:</strong> 10 안에 3이 <strong>3번</strong> 들어가고 10 - 9 = <span class="text-[#d32f2f] font-bold">나머지 1</span>이 다시 나옵니다.',
+      '<strong class="text-gray-900">3단계:</strong> 0을 내려 또 10 ÷ 3을 하면 몫에 또 <strong>3</strong>, 그리고 <span class="text-[#d32f2f] font-bold">나머지 1</span>이 또 나타납니다.',
+      '<strong class="text-[#d32f2f]">4단계 (무한 반복!):</strong> 같은 나머지가 되살아나는 순간 몫의 숫자도 <strong>0.333…</strong>으로 끝없이 반복되는 <strong>순환소수</strong>가 됩니다!'
+    ];
+
+    function renderInfStep() {
+      document.getElementById('infStepLabel').textContent = `단계 ${infStep} / 4`;
+      document.getElementById('infExplainBox').innerHTML = infMessages[infStep - 1];
+
+      setVis('infQ1', infStep >= 2);
+      setVis('infRow1', infStep >= 2);
+      setVis('infLine1', infStep >= 2);
+      setVis('infRow2', infStep >= 2);
+
+      setVis('infQ2', infStep >= 3);
+      setVis('infRow3', infStep >= 3);
+      setVis('infLine2', infStep >= 3);
+
+      setVis('infQ3', infStep >= 4);
+      setVis('infRow4', infStep >= 4);
+    }
+
+    function stopInfAuto() {
+      if (infTimer) {
+        clearInterval(infTimer);
+        infTimer = null;
+        document.getElementById('infAutoBtn').textContent = '▶ 자동 재생';
+      }
+    }
+
+    document.getElementById('infNextBtn').addEventListener('click', () => {
+      stopInfAuto();
+      infStep = infStep < 4 ? infStep + 1 : 1;
+      renderInfStep();
+    });
+
+    document.getElementById('infResetBtn').addEventListener('click', () => {
+      stopInfAuto();
+      infStep = 1;
+      renderInfStep();
+    });
+
+    document.getElementById('infAutoBtn').addEventListener('click', () => {
+      if (infTimer) {
+        stopInfAuto();
+        return;
+      }
+      if (infStep === 4) {
+        infStep = 1;
+        renderInfStep();
+      }
+      document.getElementById('infAutoBtn').textContent = '⏸ 일시정지';
+      infTimer = setInterval(() => {
+        if (infStep < 4) {
+          infStep++;
+          renderInfStep();
+        } else {
+          stopInfAuto();
+        }
+      }, 1300);
+    });
+
+    // ==============================
+    // 4. 스스로 점검 정답·풀이 토글
+    // ==============================
+    const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
+    const toggleAnswerText = document.getElementById('toggleAnswerText');
+    const toggleArrow = document.getElementById('toggleArrow');
+    const answerBox = document.getElementById('answerBox');
+
+    toggleAnswerBtn.addEventListener('click', () => {
+      const isHidden = answerBox.classList.contains('hidden');
+      answerBox.classList.toggle('hidden');
+      toggleAnswerText.textContent = isHidden ? '정답·풀이 접기' : '정답·풀이 펼치기';
+      toggleArrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+
+    // 초기 렌더링
+    renderCard();
+    renderFinStep();
+    renderInfStep();
+  </script>
 </body>
 </html>
